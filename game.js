@@ -79,7 +79,9 @@ var VOICE_LINES=[
  {cat:"jhapnear",tag:"JHAPALISH",clip:"jhap25",ne:"Keepin it real, vai!",en:"Jhapalish original voice clip",say:"Keepin it real, vai!",pitch:0.85,rate:1.05},
  {cat:"jhappunch",tag:"JHAPALISH",clip:"jhap26",ne:"Thukka!",en:"Jhapalish original voice clip",say:"Thukka!",pitch:0.85,rate:1.05},
  {cat:"jhapcrash",tag:"JHAPALISH",clip:"jhap27",ne:"Thukka! [bleep]",en:"Jhapalish original voice clip",say:"Thukka! ",pitch:0.85,rate:1.05},
- {cat:"jhaparrest",tag:"JHAPALISH",clip:"nepalpolice1",ne:"Nepal Police!",en:"Jhapalish Nepal Police original voice",say:"Nepal Police!",pitch:0.85,rate:1.05},
+ {cat:"jhaparrest",tag:"JHAPALISH",clip:"nepalpolicefull",ne:"Nepal Police!",en:"Nepal Police full original sound (35.9s)",say:"Nepal Police!",pitch:0.85,rate:1.05,subCap:6},
+ {cat:"energy",tag:"JHAPALISH",clip:"chinipani1",ne:"Chini pani!",en:"Extreme Energy reaction · original clip",say:"Chini pani!",pitch:0.85,rate:1.05},
+ {cat:"energy",tag:"JHAPALISH",clip:"chinipani2",ne:"Chini pani!",en:"Extreme Energy reaction · original clip",say:"Chini pani!",pitch:0.85,rate:1.05},
  {cat:"jhaparrest",tag:"JHAPALISH",clip:"nepalpolice2",ne:"Nepal Police!",en:"Jhapalish Nepal Police original voice",say:"Nepal Police!",pitch:0.85,rate:1.05},
  {cat:"jhaparrest",tag:"JHAPALISH",clip:"jhaparrest",ne:"Malai arrest garxas?!",en:"Jhapalish angry-to-police original voice",say:"Malai arrest garxas?!",pitch:0.85,rate:1.05},
  {cat:"jhaparrest",tag:"JHAPALISH",clip:"jhaparrest3",ne:"Aru lai arrest garna khojxa, malai arrest garxas?!",en:"Jhapalish angry-to-police original voice",say:"Malai arrest garxas?!",pitch:0.85,rate:1.05},
@@ -204,7 +206,7 @@ var soundOn=true, subTimer=null;
 try{soundOn=localStorage.getItem("jhap_sound")!=="off";}catch(e){}
 var audioHidden=false, audioUnlocked=false, audioResumeClip=false, audioResumeEngine=false;
 function audioAllowed(){return soundOn&&!audioHidden&&!document.hidden;}
-var MOOD_BY_CAT={jhapcrash:["😤","Frustrated"],jhaparrest:["😡","Angry"],jhappunch:["😡","Angry"],jhappower:["😄","Maskeko"],jhapzone:["😂","Haso"],jhapstart:["🔥","Angry intro"],jhapintro:["🔥","Intro"],jhapgreet:["👋","Greeting"],jhaputh:["⬆️","Uth"],jhapbas:["⬇️","Bas"],jhapdhalki:["↔️","Dhalki"],lovemeet:["💖","Love"]};
+var MOOD_BY_CAT={jhapcrash:["😤","Frustrated"],jhaparrest:["😡","Angry"],jhappunch:["😡","Angry"],jhappower:["😄","Maskeko"],jhapzone:["😂","Haso"],jhapstart:["🔥","Angry intro"],jhapintro:["🔥","Intro"],jhapgreet:["👋","Greeting"],jhaputh:["⬆️","Uth"],jhapbas:["⬇️","Bas"],jhapdhalki:["↔️","Dhalki"],lovemeet:["💖","Love"],energy:["⚡","Extreme Energy"]};
 function showSubtitle(line,durSec){
   var mood=MOOD_BY_CAT[line.cat];
   $("subText").textContent="\u201c"+(mood?mood[0]+" ":"")+line.ne+"\u201d";
@@ -269,7 +271,7 @@ function startClipNow(line,prio){
       if(a.volume>=1)clearInterval(fadeIn);
     },14);
     a.onloadedmetadata=function(){
-      if(curClip===a&&isFinite(a.duration))showSubtitle(line,a.duration);
+      if(curClip===a&&isFinite(a.duration))showSubtitle(line,line.subCap?Math.min(a.duration,line.subCap):a.duration);
     };
     a.onended=function(){
       if(curClip===a){curClip=null;curPrio=0;lastVoiceEndAt=performance.now();}
@@ -2018,7 +2020,7 @@ function startJailScene(){
   policeL.rotation.y=Math.PI;policeR.rotation.y=Math.PI;
   $("jailSkip").style.display="block";
   try{if(window.__loadAudioCore)window.__loadAudioCore();}catch(e){}
-  prewarmClip("nepalpolice1");prewarmClip("jhaparrest");prewarmClip("jhaparrest3");
+  prewarmClip("nepalpolicefull");prewarmClip("jhaparrest");prewarmClip("jhaparrest3");
   sfx("siren");
 }
 function endJailScene(showPanel){
@@ -3173,15 +3175,15 @@ function updatePlay(dt){
       G.score+=75*G.combo;G.energy=Math.min(100,G.energy+18);
       if(fdef.kind==="energy"){sfx("drink");burst(food.position.x,1.3,0,0x7dd3fc,34,3.4);burst(food.position.x,1.3,0,0xffd75e,18,2.6);}
       else{sfx("power");burst(food.position.x,1.2,0,fdef.color,24,3);}
-      var fel=$("coinPop");fel.textContent=fdef.text;
+      var fel=$("coinPop");fel.textContent=(fdef.kind==="energy"?"⚡ Chini pani! +75":fdef.text);
       fel.classList.remove("show");void fel.offsetWidth;fel.classList.add("show");
       clearTimeout(coinPopTimer);
       coinPopTimer=setTimeout(function(){fel.classList.remove("show");},900);
-      showSubtitle({ne:fdef.text+" Bonus!",en:fdef.name+" bonus +75 points!"});
       if(fdef.kind==="energy"&&G.jhap){
-        var epool=charPool(["jhappunch","jhapcrash","jhappower"]);
-        if(epool.length){actionVoiceAt=performance.now();speak(pickLine(epool,"energy-extreme"),2);}
-      }else actionVoice("coin",0.8);
+        var epool=VOICE_LINES.filter(function(l){return l.cat==="energy"&&VOICE_CLIPS[l.clip];});
+        if(epool.length){actionVoiceAt=performance.now();var eline=pickLine(epool,"energy-chinipani");stopClip(120);setTimeout(function(){if(G.mode==="playing")speak(eline,3);},150);}
+        else showSubtitle({ne:"Chini pani!",en:"Extreme Energy bonus +75 points!"});
+      }else{showSubtitle({ne:fdef.text+" Bonus!",en:fdef.name+" bonus +75 points!"});actionVoice("coin",0.8);}
       scene.remove(food);foodsArr.splice(fd,1);continue;
     }
     if(food.position.z>13){scene.remove(food);foodsArr.splice(fd,1);}
@@ -3384,6 +3386,7 @@ function animateHero(dt,t){
       if(loaded.length)fpool=loaded;
       if(fpool.length){
         var fline=pickLine(fpool,"jail-"+fcat);
+        if(G.jhap&&VOICE_CLIPS.nepalpolicefull)fline=VOICE_LINES.filter(function(l){return l.clip==="nepalpolicefull";})[0]||fline; /* Prabin: police catch = FULL Nepal Police sound */
         /* arrest voice MUST play: angry-to-police original clip, top
            priority, clean fade of any line still playing, never queued
            behind the gap timer (that is how it got lost before) */
@@ -3744,7 +3747,7 @@ $("howBtn").addEventListener("click",function(){openPanel("helpPanel");});
 $("aboutBtn").addEventListener("click",function(){openPanel("aboutPanel");});
 $("startBtn").addEventListener("pointerdown",function(e){e.preventDefault();startRun();});
 $("againBtn").addEventListener("pointerdown",function(e){e.preventDefault();startRun();});
-$("jailSkip").addEventListener("click",function(){sfx("click");endJailScene(true);});
+$("jailSkip").addEventListener("click",function(){sfx("click");stopClip(140);endJailScene(true);});
 var greetPlayed=false;
 document.addEventListener("pointerdown",function(){
   if(greetPlayed||G.mode!=="menu")return;
@@ -3897,7 +3900,7 @@ updateHUD();
 requestAnimationFrame(loop);
 
 /* lazy audio chunks: menu paints first, audio loads after */
-;(function(){var V="20261221blend1",loaded={};
+;(function(){var V="20261221npfull1",loaded={};
 function load(n,cb){if(loaded[n]){if(cb)cb();return;}loaded[n]=1;var s=document.createElement("script");s.src=n+"?v="+V;s.async=true;s.onload=function(){if(cb)cb();};s.onerror=function(){loaded[n]=0;};document.head.appendChild(s);}
 window.__loadAudioCore=function(){load("audio-core.js");load("audio-songs.js",function(){try{if(songWanted&&!songAudio)playNextSong();}catch(e){}});};
 window.__loadAudioRest=function(){load("audio-rest.js");};
