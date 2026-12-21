@@ -180,17 +180,18 @@ h1 .l2{display:block;font-size:clamp(48px,7.5vw,86px);color:#f5b921;text-shadow:
 <!-- MENU -->
 <div id="menu">
   <div id="menuLeft">
-    <span id="verBadge">★ FINAL · REAL FACE · PERFECT SOUND</span>
+    <span id="verBadge">★ FINAL · JHAPALISH ADDED · PERFECT SOUND</span>
     <h1 class="cond"><span class="l1">Maha Nayak</span><span class="l2">Run!!!</span></h1>
     <p id="tagline">राजेश हमालसँग काठमाडौंको सडकमा दौड!</p>
     <p id="quote">“साथीको लागि यो हात सलाम, दुश्मनको लागि यो हात फलाम!” — महानायकको शैलीमा बाधा छल्दै, सिक्का टिप्दै, संवाद बोल्दै दौडनुहोस्।</p>
-    <div class="secLabel"><span>CHOOSE YOUR LOOK</span><em id="outfitIdx">01 / 05</em></div>
+    <div class="secLabel"><span>CHOOSE YOUR LOOK</span><em id="outfitIdx">01 / 06</em></div>
     <div id="outfits">
       <button class="outfit sel" data-outfit="0"><span class="swatch" style="background:linear-gradient(135deg,#151515,#3a3a3a)">🕶️</span><b>SHANKAR</b><small>Black jacket</small></button>
       <button class="outfit" data-outfit="1"><span class="swatch" style="background:linear-gradient(135deg,#7a1020,#c81e3a)">🎬</span><b>DEUTA</b><small>Classic hero</small></button>
       <button class="outfit" data-outfit="2"><span class="swatch" style="background:linear-gradient(135deg,#0d4d8f,#1e9bd7)">👕</span><b>TIN BHAI</b><small>Casual style</small></button>
       <button class="outfit" data-outfit="3"><span class="swatch" style="background:linear-gradient(135deg,#a21caf,#ec4899)">👧</span><b>GIRL</b><small>Girl runner</small></button>
       <button class="outfit" data-outfit="4"><span class="swatch" style="background:linear-gradient(135deg,#0f766e,#22c55e)">🎒</span><b>RATAN</b><small>Ratan Karki</small></button>
+      <button class="outfit" data-outfit="5"><span class="swatch" style="background:linear-gradient(135deg,#111827,#f5b921)">🎤</span><b style="font-size:11px;letter-spacing:0">JHAPALISH</b><small>Keepin it real</small></button>
     </div>
     <div class="secLabel"><span>DIFFICULTY</span></div>
     <div id="diffRow">
@@ -363,7 +364,11 @@ var VOICE_LINES=[
  {cat:"ratannear",tag:"RATAN",clip:"ratan2",ne:"Woahh! Finally I got it hai guys!",en:"Ratan Karki original voice clip",say:"Woahh! Finally I got it hai guys!",pitch:0.95,rate:1.05},
  {cat:"ratancrash",tag:"RATAN",clip:"ratan3",ne:"Hai guys... finally I got it!",en:"Ratan Karki original voice clip",say:"Hai guys, finally I got it!",pitch:0.9,rate:0.95},
  {cat:"ratanstart",tag:"RATAN",clip:"ratan4",ne:"Finally I got it hai guys!",en:"Ratan Karki original voice clip",say:"Finally I got it hai guys!",pitch:0.95,rate:1.0},
- {cat:"girlnear",tag:"GIRL",clip:"girl3",ne:"Girl runner को original आवाज!",en:"Girl voice clip (lip-sync video)",say:"Girl runner!"}
+ {cat:"girlnear",tag:"GIRL",clip:"girl3",ne:"Girl runner को original आवाज!",en:"Girl voice clip (lip-sync video)",say:"Girl runner!"},
+ {cat:"jhapstart",tag:"JHAPALISH",clip:"jhap1",ne:"Keepin it real! Le le vai!",en:"Jhapalish · voice video pathaye original sound halinchha",say:"Keepin it real! Le le vai!",pitch:0.82,rate:1.06},
+ {cat:"jhapnear",tag:"JHAPALISH",clip:"jhap2",ne:"Keepin it real, vai!",en:"Jhapalish · voice video pathaye original sound halinchha",say:"Keepin it real, vai!",pitch:0.85,rate:1.1},
+ {cat:"jhappunch",tag:"JHAPALISH",clip:"jhap3",ne:"Le le vai!",en:"Jhapalish · voice video pathaye original sound halinchha",say:"Le le vai!",pitch:0.8,rate:1.12},
+ {cat:"jhapcrash",tag:"JHAPALISH",clip:"jhap4",ne:"Keepin it real... feri uthne ho!",en:"Jhapalish · voice video pathaye original sound halinchha",say:"Keepin it real... feri uthne ho!",pitch:0.78,rate:0.95}
 ];
 var soundOn=true, subTimer=null;
 function showSubtitle(line,durSec){
@@ -803,7 +808,8 @@ var OUTFITS=[
  {jacket:"#6e0f1e",jacket2:"#a31630",tee:"#f5c542",pants:0x1d1d24,shoe:0x2a1410,label:"DEUTA",glasses:false},
  {jacket:"#0c4a86",jacket2:"#1773c4",tee:"#ffffff",pants:0x3d5069,shoe:0xe8e4da,label:"TIN BHAI",glasses:false},
  {jacket:"#a21caf",jacket2:"#ec4899",tee:"#ffffff",pants:0x312e81,shoe:0xf9a8d4,label:"GIRL",glasses:false,girl:true},
- {jacket:"#e8edf2",jacket2:"#b6c2cf",tee:"#0f766e",pants:0x334155,shoe:0xffffff,label:"RATAN KARKI",glasses:true,ratan:true}
+ {jacket:"#e8edf2",jacket2:"#b6c2cf",tee:"#0f766e",pants:0x334155,shoe:0xffffff,label:"RATAN KARKI",glasses:true,ratan:true},
+ {jacket:"#111827",jacket2:"#f5b921",tee:"#f8fafc",pants:0x1f2937,shoe:0xf5b921,label:"JHAPALISH",glasses:true,jhap:true}
 ];
 function noiseTex(base,speck,n,w,h){
   return canvasTex(w||256,h||256,function(g,W,H){
@@ -1096,7 +1102,7 @@ function setOutfit(i){
   H.pantsMats.forEach(function(m){m.color.setHex(o.pants).multiplyScalar(1.9);});
   H.shoeMats.forEach(function(m){m.color.setHex(o.shoe).multiplyScalar(1.8);});
   H.glasses.visible=o.glasses;
-  applyGirl(o.girl,o.ratan);
+  applyGirl(o.girl,o.ratan,o.jhap);
 }
 
 
@@ -1171,32 +1177,79 @@ H.ratanExtras=new THREE.Group();H.ratanExtras.visible=false;heroBody.add(H.ratan
   var capBtn=ballR(0.035,strapM,1,0.6,1);capBtn.position.set(0,2.225,0.015);H.ratanExtras.add(capBtn);
 })();
 
-function applyGirl(isGirl,isRatan){
-  G.girl=!!isGirl; G.ratan=!!isRatan;
+
+/* ---- JHAPALISH extras: dark cap, beard, hoodie streetwear, mic ---- */
+H.jhapExtras=new THREE.Group();H.jhapExtras.visible=false;heroBody.add(H.jhapExtras);
+(function buildJhap(){
+  var capM=new THREE.MeshStandardMaterial({map:fabricTex,color:0x111827,roughness:0.7});
+  var yellowM=new THREE.MeshStandardMaterial({map:fabricTex,color:0xf5b921,roughness:0.65});
+  var beardM=new THREE.MeshStandardMaterial({map:hairTex,color:0x2a1c12,roughness:0.9});
+  var hoodM=new THREE.MeshStandardMaterial({map:fabricTex,color:0x1f2937,roughness:0.8});
+  function ballJ(r,m,sx,sy,sz){var x=new THREE.Mesh(new THREE.SphereGeometry(r,22,16),m);x.scale.set(sx||1,sy||1,sz||1);x.castShadow=true;return x;}
+  function capJ(r,len,m){var x=new THREE.Mesh(new THREE.CapsuleGeometry(r,len,6,14),m);x.castShadow=true;return x;}
+  var capTop=ballJ(0.19,capM,0.9,0.62,0.95);capTop.position.set(0,2.13,0.02);H.jhapExtras.add(capTop);
+  var brim=ballJ(0.14,capM,1.08,0.14,0.66);brim.position.set(0,2.08,-0.17);H.jhapExtras.add(brim);
+  var brimEdge=ballJ(0.135,yellowM,1.08,0.07,0.6);brimEdge.position.set(0,2.065,-0.175);H.jhapExtras.add(brimEdge);
+  var capBtn=ballJ(0.035,yellowM,1,0.6,1);capBtn.position.set(0,2.24,0.02);H.jhapExtras.add(capBtn);
+  var capLogo=ballJ(0.045,yellowM,1,0.8,0.35);capLogo.position.set(0,2.14,-0.165);H.jhapExtras.add(capLogo);
+  var beard=ballJ(0.145,beardM,0.95,1.05,0.92);beard.position.set(0,1.83,-0.045);H.jhapExtras.add(beard);
+  var beardChin=ballJ(0.09,beardM,0.95,1.15,0.9);beardChin.position.set(0,1.76,-0.08);H.jhapExtras.add(beardChin);
+  [-1,1].forEach(function(sd){
+    var cheekBeard=ballJ(0.075,beardM,0.62,1.25,0.85);cheekBeard.position.set(sd*0.125,1.88,-0.055);H.jhapExtras.add(cheekBeard);
+    var sideburn=capJ(0.028,0.1,beardM);sideburn.position.set(sd*0.145,1.97,-0.03);H.jhapExtras.add(sideburn);
+  });
+  var hood=ballJ(0.21,hoodM,1.15,0.72,0.72);hood.position.set(0,1.78,0.17);H.jhapExtras.add(hood);
+  var hoodRim=new THREE.Mesh(new THREE.TorusGeometry(0.16,0.035,10,24),yellowM);
+  hoodRim.position.set(0,1.8,0.1);hoodRim.rotation.x=1.15;hoodRim.scale.set(1.15,0.8,1);H.jhapExtras.add(hoodRim);
+  var pocket=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.16,0.05),hoodM);
+  pocket.position.set(0,1.16,-0.2);pocket.rotation.x=-0.08;H.jhapExtras.add(pocket);
+  [-1,1].forEach(function(sd){
+    var string=capJ(0.012,0.16,yellowM);string.position.set(sd*0.055,1.62,-0.215);string.rotation.z=sd*0.12;H.jhapExtras.add(string);
+    var tip=ballJ(0.018,yellowM,1,1,1);tip.position.set(sd*0.065,1.52,-0.215);H.jhapExtras.add(tip);
+    var stripe=new THREE.Mesh(new THREE.TorusGeometry(0.085,0.016,8,20),yellowM);
+    stripe.position.set(sd*0.3,1.56,0);stripe.rotation.x=Math.PI/2;H.jhapExtras.add(stripe);
+  });
+  /* mic in right hand — menu idle only (toggled in animateHero) */
+  H.jhapMic=new THREE.Group();
+  var micHandle=new THREE.Mesh(new THREE.CylinderGeometry(0.026,0.03,0.24,14),
+    new THREE.MeshStandardMaterial({color:0x111827,roughness:0.45,metalness:0.3}));
+  micHandle.position.y=0.05;H.jhapMic.add(micHandle);
+  var micHead=ballJ(0.062,new THREE.MeshStandardMaterial({color:0x9ca3af,roughness:0.35,metalness:0.65}),1,1.12,1);
+  micHead.position.y=0.22;H.jhapMic.add(micHead);
+  var micRing=new THREE.Mesh(new THREE.TorusGeometry(0.045,0.01,8,20),yellowM);
+  micRing.position.y=0.155;micRing.rotation.x=Math.PI/2;H.jhapMic.add(micRing);
+  H.jhapMic.position.set(0,-0.03,-0.05);H.jhapMic.rotation.x=0.5;H.jhapMic.scale.setScalar(1.35);H.jhapMic.visible=false;
+  H.armR.hand.add(H.jhapMic);
+})();
+
+function applyGirl(isGirl,isRatan,isJhap){
+  G.girl=!!isGirl; G.ratan=!!isRatan; G.jhap=!!isJhap;
   H.girlExtras.visible=!!isGirl;
   H.ratanExtras.visible=!!isRatan;
+  if(H.jhapExtras)H.jhapExtras.visible=!!isJhap;
+  if(H.jhapMic)H.jhapMic.visible=!!isJhap&&G.mode==="menu";
   var young=!!isGirl||!!isRatan;
-  H.moustache.forEach(function(m){m.visible=!isGirl;m.scale.set(isRatan?0.85:1.1,isRatan?0.8:1.05,0.6);});
+  H.moustache.forEach(function(m){m.visible=!isGirl;m.scale.set(isJhap?1.0:(isRatan?0.85:1.1),isJhap?0.95:(isRatan?0.8:1.05),0.6);});
   if(H.chain)H.chain.visible=!young;
   if(H.pendant)H.pendant.visible=!young;
-  if(H.hairBack)H.hairBack.visible=!isRatan&&!isGirl;
-  H.sideLocks.forEach(function(m){m.visible=!isRatan;});
+  if(H.hairBack)H.hairBack.visible=!isRatan&&!isGirl&&!isJhap;
+  H.sideLocks.forEach(function(m){m.visible=!isRatan&&!isJhap;});
   H.burns.forEach(function(m){m.visible=!young;});
-  if(H.hairline)H.hairline.visible=!isRatan;
-  if(H.crown)H.crown.visible=!isRatan;
+  if(H.hairline)H.hairline.visible=!isRatan&&!isJhap;
+  if(H.crown)H.crown.visible=!isRatan&&!isJhap;
   H.blush.forEach(function(m){m.visible=!!isGirl;});
   H.lashes.forEach(function(m){m.visible=!!isGirl;});
   if(H.jawM)H.jawM.map=young?skinTex:stubbleTex;
   if(H.jawM)H.jawM.needsUpdate=true;
   if(H.lipM)H.lipM.color.setHex(isGirl?0xc2185b:0x8a4f42);
-  if(isGirl)H.glasses.visible=false; if(isRatan)H.glasses.visible=true;
+  if(isGirl)H.glasses.visible=false; if(isRatan||isJhap)H.glasses.visible=true;
   /* distinct face per character (real proportions, not cartoon) */
   H.head.scale.setScalar(isGirl?0.87:0.9);
   if(H.skull)H.skull.scale.set(isGirl?0.86:0.9,isGirl?1.08:1.14,0.97);
-  if(H.jaw)H.jaw.scale.set(isGirl?0.74:(isRatan?0.86:0.96),isGirl?0.86:0.92,0.9);
-  if(H.chin)H.chin.scale.set(isGirl?0.78:(isRatan?0.95:1.18),0.8,0.9);
+  if(H.jaw)H.jaw.scale.set(isGirl?0.74:(isJhap?0.92:(isRatan?0.86:0.96)),isGirl?0.86:0.92,0.9);
+  if(H.chin)H.chin.scale.set(isGirl?0.78:(isJhap?1.0:(isRatan?0.95:1.18)),0.8,0.9);
   H.cheeks.forEach(function(m){m.scale.set(isGirl?0.82:0.92,isGirl?0.72:0.8,0.62);});
-  H.brows.forEach(function(m){m.scale.set(isGirl?0.85:(isRatan?1.0:1.25),isGirl?0.45:(isRatan?0.85:1.3),0.55);});
+  H.brows.forEach(function(m){m.scale.set(isGirl?0.85:(isJhap?1.1:(isRatan?1.0:1.25)),isGirl?0.45:(isJhap?1.0:(isRatan?0.85:1.3)),0.55);});
   H.eyes.forEach(function(m){m.scale.set(isGirl?1.38:1.25,isGirl?1.0:0.82,0.62);});
   H.lips.forEach(function(m,i){m.scale.set(isGirl?1.5:(i?1.2:1.35),isGirl?0.58:(i?0.48:0.4),0.62);});
   H.noseParts.forEach(function(m){m.scale.setScalar(isGirl?0.85:1);});
@@ -1493,7 +1546,7 @@ var G={
   spawnAcc:0, powerTimer:14, milestone:500, voiceCd:0, shake:0,
   runPhase:0, menuRot:Math.PI-0.4, saluteT:0, countT:0, countStep:0,
   energy:0, combo:1, comboT:0, punchT:0, slowT:0, dustT:0,
-  doubleJumped:false, flipT:0, zoneIdx:0, girl:false, ratan:false, bikeT:0, bikeTimer:16, wheelieT:0, landT:0, walkPhase:0, overT:0,
+  doubleJumped:false, flipT:0, zoneIdx:0, girl:false, ratan:false, jhap:false, bikeT:0, bikeTimer:16, wheelieT:0, landT:0, walkPhase:0, overT:0,
   skyTint:new THREE.Color(0xffffff), fogTarget:new THREE.Color(0xbcd3e8),
   sunTarget:new THREE.Color(0xffe7bd),
   totals:{coins:0,near:0,powers:0,runs:0}
@@ -1523,6 +1576,9 @@ function voiceCat(cat,force){
   }else if(G.ratan){
     var rmap={start:"ratanstart",nearmiss:"ratannear",crash:"ratancrash",punch:"ratannear",power:"ratanstart",zone:"ratanstart"};
     if(rmap[cat])cat=rmap[cat];
+  }else if(G.jhap){
+    var jmap={start:"jhapstart",nearmiss:"jhapnear",crash:"jhapcrash",punch:"jhappunch",power:"jhapstart",zone:"jhapstart"};
+    if(jmap[cat])cat=jmap[cat];
   }
   var pool=VOICE_LINES.filter(function(l){return l.cat===cat;});
   if(!pool.length)pool=VOICE_LINES;
@@ -1683,7 +1739,7 @@ function gameOver(){
   $("fScore").textContent=Math.floor(G.score);
   $("fCoins").textContent=G.coins;
   $("overBest").innerHTML=isBest?"🏆 <b style='color:#ffd75e'>नयाँ रेकर्ड!</b> Best: "+G.best+" m":"Best run: <b>"+G.best+" m</b>";
-  $("overLine").textContent="“"+pick(VOICE_LINES.filter(function(l){return l.cat===(G.girl?"girlcrash":(G.ratan?"ratancrash":"crash"));})).ne+"” — फेरि उठेर दौडने हो?";
+  $("overLine").textContent="“"+pick(VOICE_LINES.filter(function(l){return l.cat===(G.girl?"girlcrash":(G.ratan?"ratancrash":(G.jhap?"jhapcrash":"crash")));})).ne+"” — फेरि उठेर दौडने हो?";
   voiceCat("crash",true);
   if(isBest)setTimeout(function(){sfx("victory");},900);
   renderMissions();
@@ -1958,6 +2014,7 @@ function animateHero(dt,t){
     H.skirt.rotation.x=Math.sin(G.runPhase*2)*0.06+(running?0.1:0);
     H.skirt.scale.y=1+Math.sin(t*(running?10:2))*0.04;
   }
+  if(H.jhapMic)H.jhapMic.visible=!!G.jhap&&G.mode==="menu";
   var breathe=G.mode==="menu"?Math.sin(t*1.6)*0.014:0;
   var torsoW=G.girl?0.94:1.06;
   H.torso.scale.set(torsoW+breathe,1,0.74+breathe*0.7);
@@ -2291,9 +2348,10 @@ document.querySelectorAll(".outfit").forEach(function(b){
     b.classList.add("sel");
     G.outfit=parseInt(b.getAttribute("data-outfit"),10);
     setOutfit(G.outfit);
-    $("outfitIdx").textContent="0"+(G.outfit+1)+" / 05";
+    $("outfitIdx").textContent="0"+(G.outfit+1)+" / 06";
     if(G.girl){$("heroNameMain").textContent="GIRL RUNNER";$("heroNameSub").textContent="GIRL POWER · ORIGINAL GIRL VOICE · BIKE RIDE";}
     else if(G.ratan){$("heroNameMain").textContent="RATAN KARKI";$("heroNameSub").textContent="FINALLY I GOT IT HAI GUYS! · BACKPACK VLOGGER";}
+    else if(G.jhap){$("heroNameMain").textContent="JHAPALISH";$("heroNameSub").textContent="KEEPIN IT REAL · LE LE VAI · JHAPA RAPPER";}
     else{$("heroNameMain").textContent="RAJESH HAMAL";$("heroNameSub").textContent="MAHA NAYAK · LONG HAIR · MEME DIALOGUE PACK";}
     initAudio();startMusic();sfx("click");heroSalute();G.menuRot+=Math.PI*2;
     voiceCat("start",true);
