@@ -8,6 +8,7 @@ var pick=function(arr){return arr[Math.floor(Math.random()*arr.length)];};
 
 /* ================= VOICE PACK ================= */
 var VOICE_CLIPS={};
+if(window.__JHOME_CLIPS)Object.assign(VOICE_CLIPS,window.__JHOME_CLIPS);
 var VOICE_LINES=[
  {cat:"start",tag:"ORIGINAL",clip:"start",ne:"शंकर हुँ म, शंकर!",en:"Original film dialogue clip",say:"Shankar hoon ma, Shankar!"},
  {cat:"punch",tag:"ORIGINAL",clip:"punch",ne:"यो हात साथीको लागि सलाम हो, दुश्मनको लागि फलाम हो!",en:"Shankar \u00b7 famous dialogue \u00b7 original clip",say:"Yo haat sathi ko lagi salam ho, dusman ko lagi falam ho!"},
@@ -79,7 +80,7 @@ var VOICE_LINES=[
  {cat:"jhapnear",tag:"JHAPALISH",clip:"jhap25",ne:"Keepin it real, vai!",en:"Jhapalish original voice clip",say:"Keepin it real, vai!",pitch:0.85,rate:1.05},
  {cat:"jhappunch",tag:"JHAPALISH",clip:"jhap26",ne:"Thukka!",en:"Jhapalish original voice clip",say:"Thukka!",pitch:0.85,rate:1.05},
  {cat:"jhapcrash",tag:"JHAPALISH",clip:"jhap27",ne:"Thukka! [bleep]",en:"Jhapalish original voice clip",say:"Thukka! ",pitch:0.85,rate:1.05},
- {cat:"jhaparrest",tag:"JHAPALISH",clip:"nepalpolicefull",ne:"Nepal Police!",en:"Nepal Police original sound from 4s (31.9s)",say:"Nepal Police!",pitch:0.85,rate:1.05,subCap:6},
+ {cat:"jhaparrest",tag:"JHAPALISH",clip:"nepalpolicefull",ne:"Nepal Police!",en:"Nepal Police original sound from 8s (27.9s)",say:"Nepal Police!",pitch:0.85,rate:1.05,subCap:6},
  {cat:"energy",tag:"JHAPALISH",clip:"chinipani1",ne:"Chini pani!",en:"Extreme Energy reaction · original clip",say:"Chini pani!",pitch:0.85,rate:1.05},
  {cat:"jhaparrest",tag:"JHAPALISH",clip:"nepalpolice2",ne:"Nepal Police!",en:"Jhapalish Nepal Police original voice",say:"Nepal Police!",pitch:0.85,rate:1.05},
  {cat:"jhaparrest",tag:"JHAPALISH",clip:"jhaparrest",ne:"Malai arrest garxas?!",en:"Jhapalish angry-to-police original voice",say:"Malai arrest garxas?!",pitch:0.85,rate:1.05},
@@ -204,6 +205,7 @@ var VOICE_LINES=[
 var soundOn=true, subTimer=null;
 try{soundOn=localStorage.getItem("jhap_sound")!=="off";}catch(e){}
 var audioHidden=false, audioUnlocked=false, audioResumeClip=false, audioResumeEngine=false;
+var homeGreetPlayed=false, homeGreetTrying=false;
 function audioAllowed(){return soundOn&&!audioHidden&&!document.hidden;}
 var MOOD_BY_CAT={jhapcrash:["😤","Frustrated"],jhaparrest:["😡","Angry"],jhappunch:["😡","Angry"],jhappower:["😄","Maskeko"],jhapzone:["😂","Haso"],jhapstart:["🔥","Angry intro"],jhapintro:["🔥","Intro"],jhapgreet:["👋","Greeting"],jhaputh:["⬆️","Uth"],jhapbas:["⬇️","Bas"],jhapdhalki:["↔️","Dhalki"],lovemeet:["💖","Love"],energy:["⚡","Extreme Energy"]};
 function showSubtitle(line,durSec){
@@ -259,7 +261,7 @@ function stopClip(fadeMs){
   if(curClip){var a=curClip;curClip=null;curPrio=0;fadeOutAudio(a,fadeMs==null?160:fadeMs);}
 }
 function dialoguePlaying(){return !!(curClip&&!curClip.paused&&!curClip.ended);}
-function startClipNow(line,prio){
+function startClipNow(line,prio,onStart,onFail){
   if(!audioAllowed()){showSubtitle(line,0);return false;}
   try{
     var a=getClipAudio(line.clip);
@@ -277,7 +279,9 @@ function startClipNow(line,prio){
       scheduleQueuedSpeak();
     };
     showSubtitle(line,0);
-    var pr=a.play(); if(pr&&pr.catch)pr.catch(function(){if(curClip===a){curClip=null;curPrio=0;}});
+    var pr=a.play();
+    if(pr&&pr.then)pr.then(function(){if(onStart)onStart();}).catch(function(){if(curClip===a){curClip=null;curPrio=0;}if(onFail)onFail();});
+    else if(onStart)onStart();
     return true;
   }catch(e){curClip=null;curPrio=0;return false;}
 }
@@ -321,7 +325,7 @@ function stopEngine(){
   if(engineAudio){var a=engineAudio;engineAudio=null;fadeOutAudio(a,220);}
 }
 function heyShout(){return true;}
-function speak(line,prio){
+function speak(line,prio,onStart,onFail){
   prio=(prio==null?3:prio);
   if(dialoguePlaying()&&prio<=curPrio&&!(line.clip&&VOICE_CLIPS[line.clip]&&prio>curPrio)){
     if(!queuedSpeak||prio>=queuedSpeak.prio)queuedSpeak={line:line,prio:prio};
@@ -341,7 +345,7 @@ function speak(line,prio){
       if(!queuedSpeak||prio>=queuedSpeak.prio)queuedSpeak={line:line,prio:prio};
       scheduleQueuedSpeak();return;
     }
-    startClipNow(line,prio);
+    startClipNow(line,prio,onStart,onFail);
     return;
   }
   /* Original clips only: missing clip = subtitle only, never AI/TTS voice. */
@@ -425,8 +429,33 @@ function resumeAllAudio(){
   if(window.startMusic)startMusic();
 }
 ["pointerdown","touchend","click","keydown"].forEach(function(ev){
-  document.addEventListener(ev,function(){unlockAudio();},{capture:true,passive:true});
+  document.addEventListener(ev,function(e){
+    var t=e.target;
+    var btn=t&&t.closest?t.closest("#soundBtn"):null;
+    if(btn&&soundOn)return; /* this tap turns sound OFF: do not start anything */
+    unlockAudio();
+    var startBtn=t&&t.closest?t.closest("#startBtn,#againBtn"):null;
+    if(startBtn)return; /* Play tap: game intro voice will play instead */
+    if(e.type==="keydown"&&e.key==="Enter")return;
+    tryHomeSound();
+  },{capture:true,passive:true});
 });
+/* Home screen sound: Jhapalish greeting (original clip) + low background song.
+   Autoplay is tried on load; if the browser blocks it, the first tap/click/key
+   anywhere plays it immediately. No AI voice, no overlap (song ducks). */
+function tryHomeSound(){
+  if(homeGreetPlayed||homeGreetTrying||!soundOn||document.hidden||audioHidden)return;
+  if(window.G&&G.mode!=="menu")return;
+  if(dialoguePlaying())return;
+  var pool=VOICE_LINES.filter(function(l){return l.cat==="jhapgreet"&&VOICE_CLIPS[l.clip];});
+  if(!pool.length)return;
+  homeGreetTrying=true;
+  initAudio();
+  startMusic();
+  speak(pool[0],3,
+    function(){homeGreetPlayed=true;homeGreetTrying=false;try{heroSalute();}catch(e){}},
+    function(){homeGreetTrying=false;try{$("subtitle").classList.remove("show");}catch(e){}});
+}
 document.addEventListener("visibilitychange",function(){
   if(document.hidden)suspendAllAudio();else resumeAllAudio();
 });
@@ -572,8 +601,9 @@ function playNextSong(){
   }catch(e){songAudio=null;}
 }
 function startSongRotation(forceNext){
-  if(!audioAllowed()||!songNames().length)return;
+  if(!audioAllowed())return;
   songWanted=true;musicStarted=true;
+  if(!songNames().length)return;
   if(window.G&&G.mode==="paused")return;
   if(forceNext&&songAudio){
     try{songAudio.pause();}catch(e){}
@@ -2664,7 +2694,7 @@ function exitFullscreen(){
 function startRun(){
   if(G.mode!=="menu"&&G.mode!=="over")return;
   /* countdown first: heavy audio/fullscreen work deferred off the click */
-  stopClip(60);actionVoiceAt=performance.now()+2600;
+  stopClip(60);homeGreetPlayed=true;homeGreetTrying=false;actionVoiceAt=performance.now()+2600;
   /* capture where the hero is shown now (menu = right side, jail = dragged
      back) so he glides to centre lane instead of teleporting from the right */
   G.startFromX=hero.position.x;G.startFromY=hero.position.y;G.startFromZ=hero.position.z;
@@ -2710,6 +2740,7 @@ function toMenu(){
   $("count").style.display="none";
   closePanels();renderMissions();
   placeMenuHero();
+  if(audioUnlocked)tryHomeSound();
 }
 function gameOver(){
   G.mode="over";G.overT=0;$("count").style.display="none";G.shake=0.7;sfx("boom");sfx("crash");
@@ -3799,13 +3830,7 @@ $("aboutBtn").addEventListener("click",function(){openPanel("aboutPanel");});
 $("startBtn").addEventListener("pointerdown",function(e){e.preventDefault();startRun();});
 $("againBtn").addEventListener("pointerdown",function(e){e.preventDefault();startRun();});
 $("jailSkip").addEventListener("click",function(){sfx("click");stopClip(140);endJailScene(true);});
-var greetPlayed=false;
-document.addEventListener("pointerdown",function(){
-  if(greetPlayed||G.mode!=="menu")return;
-  greetPlayed=true;initAudio();
-  var gpool=VOICE_LINES.filter(function(l){return l.cat==="jhapgreet";});
-  if(gpool.length)speak(gpool[0],3);
-},{capture:true});
+/* home greeting: see tryHomeSound() — autoplay try + first tap/click/key */
 $("menuBtn").addEventListener("click",function(){sfx("click");toMenu();});
 $("pauseBtn").addEventListener("click",pauseGame);
 $("resumeBtn").addEventListener("click",resumeGame);
@@ -3825,7 +3850,8 @@ $("soundBtn").addEventListener("click",function(){
     audioResumeClip=false;audioResumeEngine=false;
     if(AC&&AC.state==="running"){try{AC.suspend();}catch(e){}}
   }else{
-    audioHidden=false;unlockAudio();startMusic();sfx("click");
+    audioHidden=false;unlockAudio();startMusic();
+    if(G.mode==="menu"&&!homeGreetPlayed)tryHomeSound();else sfx("click");
     if(G.bikeT>0&&G.mode==="playing")startEngine();
   }
 });
@@ -3949,13 +3975,16 @@ renderMissions();
 placeMenuHero();
 updateHUD();
 requestAnimationFrame(loop);
+setTimeout(function(){tryHomeSound();},60);
 
 /* lazy audio chunks: menu paints first, audio loads after */
-;(function(){var V="20261221chinifull",loaded={};
+;(function(){var V="20261221homesound8",loaded={};
 function load(n,cb){if(loaded[n]){if(cb)cb();return;}loaded[n]=1;var s=document.createElement("script");s.src=n+"?v="+V;s.async=true;s.onload=function(){if(cb)cb();};s.onerror=function(){loaded[n]=0;};document.head.appendChild(s);}
-window.__loadAudioCore=function(){load("audio-core.js");load("audio-songs.js",function(){try{if(songWanted&&!songAudio)playNextSong();}catch(e){}});};
+window.__loadAudioCore=function(){load("audio-core.js");window.__loadAudioSongs();};
+window.__loadAudioSongs=function(){load("audio-songs.js",function(){try{if(songWanted&&!songAudio)playNextSong();}catch(e){}});};
 window.__loadAudioRest=function(){load("audio-rest.js");};
-setTimeout(function(){window.__loadAudioCore();},300);
+setTimeout(function(){window.__loadAudioSongs();},60);
+setTimeout(function(){window.__loadAudioCore();},900);
 if(window.requestIdleCallback)requestIdleCallback(function(){window.__loadAudioRest();},{timeout:6000});else setTimeout(function(){window.__loadAudioRest();},5000);
 window.addEventListener("pointerdown",function(){window.__loadAudioCore();window.__loadAudioRest();},{once:true});
 })();
