@@ -100,8 +100,6 @@ h1 .l2{display:block;font-size:clamp(48px,7.5vw,86px);color:#f5b921;text-shadow:
 #subtitle.show{opacity:1;transform:translateX(-50%) translateY(0)}
 #subtitle b{display:block;font-size:clamp(16px,3vw,21px);color:#ffd75e;line-height:1.25}
 #subtitle small{color:#cfd8e8;font-size:13px}
-#heyFlash{position:fixed;left:50%;top:20vh;transform:translateX(-50%) scale(.7) rotate(-3deg);z-index:19;font-size:clamp(34px,9vw,64px);font-weight:900;font-style:italic;letter-spacing:.02em;color:#ffd75e;text-shadow:0 3px 0 #e63946,0 8px 24px rgba(0,0,0,.65);opacity:0;pointer-events:none;white-space:nowrap}
-#heyFlash.show{animation:heyPop .95s ease-out forwards}
 #coinPop{position:fixed;left:50%;top:27vh;transform:translateX(-50%);z-index:19;font-size:clamp(22px,6vw,40px);font-weight:900;font-style:italic;color:#ffd75e;text-shadow:0 3px 0 #b45309,0 8px 22px rgba(0,0,0,.65);opacity:0;pointer-events:none;white-space:nowrap}
 #coinPop.show{animation:coinPopA .8s ease-out forwards}
 @keyframes coinPopA{0%{opacity:0;transform:translateX(-50%) translateY(14px) scale(.7)}20%{opacity:1;transform:translateX(-50%) translateY(0) scale(1.12)}40%{transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) translateY(-26px) scale(1.02)}}
@@ -318,7 +316,7 @@ h1 .l2{font-size:clamp(56px,8.5vw,96px)}
 }
 @media (pointer:coarse){#keyHint{display:none!important}}
 </style>
-<link rel="preload" as="script" href="three.min.js?v=20261221c"><link rel="preload" as="script" href="game.js?v=20261221thuk1"></head>
+<link rel="preload" as="script" href="three.min.js?v=20261221c"><link rel="preload" as="script" href="game.js?v=20261221thuk2"></head>
 <body>
 <div id="scene"></div>
 <div id="vignette"></div>
@@ -417,7 +415,6 @@ h1 .l2{font-size:clamp(56px,8.5vw,96px)}
 
 <div id="zoneBanner"><small id="zoneSub">NOW ENTERING</small><b class="cond" id="zoneName">THAMEL</b></div>
 <div id="subtitle"><b id="subText"></b><small id="subSub"></small></div>
-<div id="heyFlash" class="cond">💨 Near Miss!</div>
 <div id="coinPop" class="cond">+1 🪙</div>
 <div id="jailText" class="cond">🚔 JAIL! 🚔</div>
 <button id="jailSkip">⏩ Skip · Result hera</button>
@@ -486,6 +483,6 @@ h1 .l2{font-size:clamp(56px,8.5vw,96px)}
 
 
 <script defer src="three.min.js?v=20261221c"></script>
-<script defer src="game.js?v=20261221thuk1"></script>
+<script defer src="game.js?v=20261221thuk2"></script>
 </body>
 </html>
