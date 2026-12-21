@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="jhap-version" content="2026-12-21-sound-match-home-idle">
+<meta name="jhap-version" content="2026-12-21-voice-gap-fast-start">
 <link rel="icon" href="data:,">
 <title>Jhapalish Run — Keepin It Real</title>
 <meta name="description" content="Jhapalish Run — Jhapalish sanga Kathmandu ko sadak ma daud! Original voice pack, police jail, bike, jetpack. Keepin it real!">
@@ -767,7 +767,19 @@ function showSubtitle(line,durSec){
    Lower/equal priority lines queue and play after it finishes; only a
    higher-priority line (crash/start/user tap) takes over, and then the
    current clip fades out cleanly first. */
-var curClip=null, curPrio=0, queuedSpeak=null, clipFadeInt=null;
+var curClip=null, curPrio=0, queuedSpeak=null, clipFadeInt=null, voiceGapTimer=null, lastVoiceEndAt=0;
+/* Voice spacing: one clip plays fully (2-5s), then a quiet gap,
+   only then the next queued voice. Nothing overlaps or cuts mid-way.
+   Prabin's future "uth dhaliraheko chha" record can join jhaputh pool. */
+function voiceGapMs(prio){return prio>=3?700:(prio===2?1400:2200+Math.random()*1400);}
+function scheduleQueuedSpeak(){
+  if(voiceGapTimer||!queuedSpeak||dialoguePlaying())return;
+  var q=queuedSpeak, wait=Math.max(0,lastVoiceEndAt+voiceGapMs(q.prio)-performance.now());
+  voiceGapTimer=setTimeout(function(){
+    voiceGapTimer=null;
+    if(queuedSpeak===q&&!dialoguePlaying()){queuedSpeak=null;speak(q.line,q.prio);}
+  },wait);
+}
 /* lazy audio: a clip is only decoded the first time it is actually played,
    then the same element is reused (no re-decode of base64 on every line) */
 var clipAudioCache={};
@@ -791,7 +803,7 @@ function fadeOutAudio(a,ms,done){
   },16);
 }
 function stopClip(fadeMs){
-  queuedSpeak=null;
+  queuedSpeak=null;if(voiceGapTimer){clearTimeout(voiceGapTimer);voiceGapTimer=null;}
   if(curClip){var a=curClip;curClip=null;curPrio=0;fadeOutAudio(a,fadeMs==null?160:fadeMs);}
 }
 function dialoguePlaying(){return !!(curClip&&!curClip.paused&&!curClip.ended);}
@@ -809,8 +821,8 @@ function startClipNow(line,prio){
       if(curClip===a&&isFinite(a.duration))showSubtitle(line,a.duration);
     };
     a.onended=function(){
-      if(curClip===a){curClip=null;curPrio=0;}
-      if(queuedSpeak){var q=queuedSpeak;queuedSpeak=null;speak(q.line,q.prio);}
+      if(curClip===a){curClip=null;curPrio=0;lastVoiceEndAt=performance.now();}
+      scheduleQueuedSpeak();
     };
     showSubtitle(line,0);
     var pr=a.play(); if(pr&&pr.catch)pr.catch(function(){if(curClip===a){curClip=null;curPrio=0;}});
@@ -870,7 +882,7 @@ function speak(line,prio){
   prio=(prio==null?3:prio);
   if(dialoguePlaying()&&prio<=curPrio&&!(line.clip&&VOICE_CLIPS[line.clip]&&prio>curPrio)){
     if(!queuedSpeak||prio>=queuedSpeak.prio)queuedSpeak={line:line,prio:prio};
-    return;
+    scheduleQueuedSpeak();return;
   }
   if(line.clip&&VOICE_CLIPS[line.clip]&&audioAllowed()){
     if(dialoguePlaying()){
@@ -880,7 +892,11 @@ function speak(line,prio){
         return;
       }
       if(!queuedSpeak||prio>=queuedSpeak.prio)queuedSpeak={line:line,prio:prio};
-      return;
+      scheduleQueuedSpeak();return;
+    }
+    if(prio<3&&performance.now()-lastVoiceEndAt<1800){
+      if(!queuedSpeak||prio>=queuedSpeak.prio)queuedSpeak={line:line,prio:prio};
+      scheduleQueuedSpeak();return;
     }
     startClipNow(line,prio);
     return;
@@ -2554,7 +2570,7 @@ var actionVoiceAt=0;
 function actionVoice(event,chance){
   if(G.mode!=="playing")return;
   var now=performance.now();
-  if(now-actionVoiceAt<1250)return;
+  if(now-actionVoiceAt<2600)return;
   if(chance!=null&&Math.random()>chance)return;
   if(G.jhap&&(event==="jump"||event==="fly"||event==="slide"||event==="lane")&&Math.random()<0.65){
     var acat=(event==="jump"||event==="fly")?"jhaputh":(event==="slide"?"jhapbas":"jhapdhalki");
@@ -3051,7 +3067,7 @@ function updatePlay(dt){
   G.score+=spd*dt*(G.doubleT>0?2:1)*1.6;
   if(G.voiceCd>0)G.voiceCd-=dt;
   G.runVoiceT=(G.runVoiceT==null?6:G.runVoiceT)-dt;
-  if(G.runVoiceT<=0){G.runVoiceT=rand(5,8);if(!dialoguePlaying()){actionVoiceAt=0;actionVoice("run",1);}}
+  if(G.runVoiceT<=0){G.runVoiceT=rand(8,12);if(!dialoguePlaying()){actionVoiceAt=0;actionVoice("run",1);}}
   if(G.invuln>0)G.invuln-=dt;
   if(G.magnetT>0)G.magnetT-=dt;
   if(G.doubleT>0)G.doubleT-=dt;
