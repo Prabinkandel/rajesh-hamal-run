@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="jhap-version" content="2026-12-21-fast-load">
+<meta name="jhap-version" content="2026-12-21-final-polish">
 <link rel="icon" href="data:,">
 <title>Jhapalish Run — Keepin It Real</title>
 <meta name="description" content="Jhapalish Run — Jhapalish sanga Kathmandu ko sadak ma daud! Original voice pack, police jail, bike, jetpack. Keepin it real!">
@@ -266,8 +266,59 @@ h1 .l2{font-size:clamp(56px,8.5vw,96px)}
   .outfit[data-outfit="5"] .swatch{height:72px}
   #featChips{display:none}
 }
+
+/* ---------- LAPTOP / DESKTOP responsive (mobile untouched) ---------- */
+#keyHint{display:none}
+@media (min-width:721px){
+  #topbar{padding:16px max(20px,calc(50vw - 700px))}
+  #menuLeft{left:max(4vw,calc(50vw - 680px));top:76px;width:min(404px,40vw);max-height:calc(100vh - 96px);overflow-y:auto;scrollbar-width:none;padding:18px 20px 14px}
+  #menuLeft::-webkit-scrollbar{display:none}
+  h1 .l1,h1 .l2{font-size:clamp(48px,min(5.1vw,9.2vh),70px);white-space:nowrap}
+  #verBadge{white-space:nowrap;font-size:11.5px}
+  #tagline{font-size:clamp(16px,1.7vw,21px)}
+  #quote{font-size:14px}
+  .outfit[data-outfit="5"] .swatch{height:clamp(70px,11vh,104px)}
+  #rail{right:max(16px,calc(50vw - 680px));top:50%;transform:translateY(-50%)}
+  #heroName{left:50%;right:max(140px,calc(50vw - 540px))}
+  #scoreBox{left:max(20px,calc(50vw - 700px));top:78px}
+  #comboTag{left:max(20px,calc(50vw - 700px))}
+  #powerBar{right:max(20px,calc(50vw - 700px));top:82px}
+  #speedo{right:max(20px,calc(50vw - 700px));bottom:96px}
+  #punchWrap{left:max(20px,calc(50vw - 700px));bottom:96px}
+  #subtitle{top:104px}
+  .panel{width:min(560px,92vw)}
+}
+@media (min-width:721px) and (max-height:900px){
+  #menuLeft{top:60px;padding:14px 18px 12px;max-height:calc(100vh - 76px)}
+  #quote{display:none}
+  #verBadge{margin-bottom:8px}
+  #tagline{margin:9px 0 0}
+  .secLabel{margin:9px 0 6px}
+  .outfit[data-outfit="5"] .swatch{height:58px}
+  .outfit[data-outfit="5"]{padding:8px 8px 7px}
+  #startBtn{margin-top:12px;padding:13px 0 11px}
+  #featChips{margin-top:10px}
+  #menuHint{margin-top:8px}
+  #menuLinks{display:none}
+}
+@media (min-width:721px) and (max-height:840px){#featChips{display:none}}
+@media (min-width:721px) and (max-height:700px){
+  #featChips,#menuHint{display:none}
+  h1 .l1,h1 .l2{font-size:52px}
+  .outfit[data-outfit="5"] .swatch{height:56px}
+}
+@media (min-width:901px){
+  #touch{display:none!important}
+  #keyHint{display:block;position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:rgba(8,16,34,.72);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:9px 20px;font-size:14px;font-weight:700;color:#e8eefb;white-space:nowrap;backdrop-filter:blur(4px)}
+  #keyHint b{color:#ffd75e}
+  button:hover{filter:brightness(1.12)}
+  .outfit:hover,.diff:hover,.gfx:hover{border-color:#f5b921}
+  #scene{cursor:grab}
+  #scene:active{cursor:grabbing}
+}
+@media (pointer:coarse){#keyHint{display:none!important}}
 </style>
-<link rel="preload" as="script" href="three.min.js?v=20261221c"><link rel="preload" as="script" href="game.js?v=20261221c"></head>
+<link rel="preload" as="script" href="three.min.js?v=20261221c"><link rel="preload" as="script" href="game.js?v=20261221f"></head>
 <body>
 <div id="scene"></div>
 <div id="vignette"></div>
@@ -306,12 +357,13 @@ h1 .l2{font-size:clamp(56px,8.5vw,96px)}
     </div>
     <div class="secLabel"><span>GRAPHICS</span><em id="gfxAuto"></em></div>
     <div id="gfxRow">
+      <button class="gfx" data-gfx="auto">AUTO · आफैँ 🤖</button>
       <button class="gfx" data-gfx="low">LOW · छिटो ⚡</button>
       <button class="gfx" data-gfx="high">HIGH · राम्रो ✨</button>
     </div>
     <button id="startBtn" class="cond">▶ दौड सुरु गर &nbsp;»</button>
     <div id="featChips"><span>🚔 Police Jail</span><span>⛓️ Hathkadi</span><span>💖 Keti Bhet</span><span>🎙️ 137 Voice</span></div>
-    <p id="menuHint">◀ ▶ lane · ▲ उफ्रि · ▼ चिप्लि · 👊 punch · chheu lane ma keti bhet!</p>
+    <p id="menuHint">⌨️ <b>WASD / Arrow</b> lane+jump+slide · <b>Space</b> jump · <b>F</b> punch · <b>Shift</b> walk · mouse drag/click pani milchha · 📱 swipe pani!</p>
     <div id="menuLinks">
       <button id="howBtn">How to play ↗</button>
       <button id="aboutBtn">About Maha Nayak ↗</button>
@@ -346,6 +398,7 @@ h1 .l2{font-size:clamp(56px,8.5vw,96px)}
     <div class="powerTag" id="tagFly" style="border-color:#38bdf8;color:#7dd3fc">🚀 UDNE POWER <span id="flyT"></span></div>
       <div class="powerTag" id="tagSlow" style="border-color:#a78bfa;color:#c4b5fd">⏳ SLOW-MO <span id="slowT"></span></div>
   </div>
+  <div id="keyHint">⌨️ <b>A/D</b> lane · <b>W/Space</b> jump · <b>S</b> slide · <b>F</b> punch · <b>Shift</b> walk · <b>P</b> pause · mouse drag/click</div>
   <div id="speedo"><b id="speedVal">0</b><small>KM/H</small></div>
 </div>
 
@@ -391,9 +444,10 @@ h1 .l2{font-size:clamp(56px,8.5vw,96px)}
 <!-- HELP -->
 <div class="panelWrap" id="helpPanel"><div class="panel"><button class="panelClose" data-close aria-label="Close">✕</button>
   <h2 class="cond">How to <em>Play</em></h2>
-  <p><span class="kbd">◀</span> <span class="kbd">▶</span> वा <b>swipe</b> — लेन बदल्नुहोस्<br>
-  <span class="kbd">▲</span> / <span class="kbd">Space</span> वा <b>swipe up</b> — उफ्रिनुहोस् (barrier, crate, cone माथि)<br>
-  <span class="kbd">▼</span> वा <b>swipe down</b> — चिप्लिनुहोस् (माथिको बोर्डमुनि)</p>
+  <p><span class="kbd">◀</span> <span class="kbd">▶</span> / <span class="kbd">A</span> <span class="kbd">D</span> वा <b>swipe / mouse drag</b> — लेन बदल्नुहोस्<br>
+  <span class="kbd">▲</span> / <span class="kbd">W</span> / <span class="kbd">Space</span> वा <b>swipe up / click</b> — उफ्रिनुहोस् (barrier, crate, cone माथि)<br>
+  <span class="kbd">▼</span> / <span class="kbd">S</span> वा <b>swipe down</b> — चिप्लिनुहोस् (माथिको बोर्डमुनि)<br>
+  <span class="kbd">F</span> punch · <span class="kbd">Shift</span> walk/run · <span class="kbd">P</span> pause · <span class="kbd">Enter</span> start</p>
   <p>🏍️ <b>Bike</b> भेटिए चढ्नुहोस् — speed boost, बाधा ठोक्किए फुट्छ, सिक्का आफैँ तानिन्छ! ▼ थिच्दा wheelie हुन्छ। 👧 <b>GIRL</b> look छान्दा girl runner आफ्नै आवाजसहित दौडिन्छिन्।</p>
   <p>🪙 सिक्का टिप्नुहोस् · 🧲 Magnet ले सिक्का तान्छ · 🛡️ Falam Shield ले एक ठक्कर बचाउँछ · ✨ 2× ले दोब्बर अंक दिन्छ।</p>
   <p>Tempo, taxi र scooter छल्नै पर्छ — उफ्रेर हुँदैन! गति बिस्तारै बढ्दै जान्छ। नजिकबाट छल्दा (near miss) COMBO बढ्छ र meme संवाद बज्छ।</p>
@@ -432,6 +486,6 @@ h1 .l2{font-size:clamp(56px,8.5vw,96px)}
 
 
 <script defer src="three.min.js?v=20261221c"></script>
-<script defer src="game.js?v=20261221c"></script>
+<script defer src="game.js?v=20261221f"></script>
 </body>
 </html>
