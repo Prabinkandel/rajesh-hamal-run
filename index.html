@@ -317,12 +317,30 @@ h1 .l2{font-size:clamp(56px,8.5vw,96px)}
   #scene:active{cursor:grabbing}
 }
 @media (pointer:coarse){#keyHint{display:none!important}}
+
+/* WebGL fail / context lost: safa message, rato banner hoina */
+#glFail{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:rgba(5,10,24,.82);padding:18px}
+#glFail .card{background:#0d1a33;border:1.5px solid rgba(245,185,33,.55);border-radius:20px;padding:26px 22px;max-width:380px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+#glFail h2{margin:0 0 8px;font-size:26px;font-style:italic;font-weight:900;color:#ffd75e}
+#glFail p{color:#dbe4f5;line-height:1.55;margin:0 0 16px}
+#glFail button{width:100%;background:linear-gradient(180deg,#ffd75e,#f0a90c);color:#1a1206;font-weight:900;font-style:italic;font-size:20px;border-radius:12px;padding:13px 0;box-shadow:0 4px 0 #9a6a04}
+#glToast{position:fixed;left:50%;transform:translateX(-50%);top:70px;z-index:59;display:none;background:rgba(10,20,40,.92);border:1.5px solid #f5b921;color:#ffe9a8;border-radius:999px;padding:10px 18px;font-weight:700;font-size:14px;white-space:nowrap}
+body.no-webgl #menuLeft{left:50%!important;right:auto!important;transform:translateX(-50%);width:min(430px,calc(100vw - 24px))!important}
+/* phone: card full width center, daya khali nahos */
+@media (max-width:720px){
+  #menu{background:linear-gradient(180deg,rgba(5,10,24,.55),rgba(5,10,24,.25) 45%,rgba(5,10,24,.72))}
+  #menuLeft{left:12px;right:12px;width:auto;max-width:430px;margin:0 auto;top:56px}
+  h1 .l1,h1 .l2{font-size:44px}
+  .outfit[data-outfit="5"] .swatch{height:78px}
+}
 </style>
-<link rel="preload" as="script" href="three.min.js?v=20261221c"><link rel="preload" as="script" href="game.js?v=20261221chinifull"></head>
+<link rel="preload" as="script" href="three.min.js?v=20261221c"><link rel="preload" as="script" href="game.js?v=20261221webglfix"></head>
 <body>
 <div id="scene"></div>
 <div id="vignette"></div>
 <div id="errBox" role="alert"></div>
+<div id="glToast">🎮 Graphics feri load hudai chha...</div>
+<div id="glFail"><div class="card"><h2>🎮 Ekchhin hai!</h2><p>Phone ko graphics load huna sakena. Aru tab/app banda garera feri try gara hai.</p><button onclick="try{sessionStorage.removeItem('jhap_gl_retry')}catch(e){};location.reload()">↻ Feri try gara</button></div></div>
 
 <div id="topbar">
   <div id="brand"><b>⚡</b>&nbsp; KATHMANDU</div>
@@ -487,6 +505,6 @@ h1 .l2{font-size:clamp(56px,8.5vw,96px)}
 
 <script defer src="three.min.js?v=20261221c"></script>
 <script defer src="audio-home.js?v=20261221chininohaas"></script>
-<script defer src="game.js?v=20261221chininohaas"></script>
+<script defer src="game.js?v=20261221webglfix"></script>
 </body>
 </html>

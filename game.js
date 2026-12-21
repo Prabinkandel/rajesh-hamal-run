@@ -1,5 +1,5 @@
 "use strict";
-window.addEventListener("error",function(e){var b=document.getElementById("errBox");b.style.display="block";b.textContent="⚠ "+(e.message||"Something went wrong");});
+window.addEventListener("error",function(e){if(window.__webglFail)return;var m=(e&&e.message)||"";if(/WebGL|webglcontext/i.test(m))return;var b=document.getElementById("errBox");if(!b)return;b.style.display="block";b.textContent="⚠ Kei samasya bhayo, feri try gara hai.";clearTimeout(window.__errT);window.__errT=setTimeout(function(){b.style.display="none";},4000);});
 var $=function(id){return document.getElementById(id);};
 var clamp=function(v,a,b){return Math.max(a,Math.min(b,v));};
 var lerp=function(a,b,t){return a+(b-a)*t;};
@@ -709,8 +709,42 @@ function dynamicQuality(fps){
 }
 
 /* ================= THREE SETUP ================= */
-var renderer=new THREE.WebGLRenderer({antialias:GFX.level>=2,powerPreference:"high-performance"});
+var renderer=(function(){
+  var mobile=window.innerWidth<=900;
+  var tries=[
+    {antialias:GFX.level>=2&&!mobile,powerPreference:mobile?"default":"high-performance",failIfMajorPerformanceCaveat:false,stencil:false,alpha:false,preserveDrawingBuffer:false},
+    {antialias:false,powerPreference:"default",failIfMajorPerformanceCaveat:false,stencil:false,alpha:false,preserveDrawingBuffer:false},
+    {antialias:false,powerPreference:"low-power",failIfMajorPerformanceCaveat:false,stencil:false,depth:true,alpha:false,preserveDrawingBuffer:false}
+  ];
+  for(var i=0;i<tries.length;i++){
+    try{var r=new THREE.WebGLRenderer(tries[i]);if(r&&r.getContext())return r;}catch(e){}
+  }
+  window.__webglFail=true;
+  document.body.classList.add("no-webgl");
+  var box=document.getElementById("glFail");
+  var retried=0;try{retried=+sessionStorage.getItem("jhap_gl_retry")||0;}catch(e){}
+  if(box){
+    box.style.display="grid";
+    if(retried<1){
+      box.querySelector("p").textContent="Graphics load huna sakena, afai feri try gardai chha...";
+      try{sessionStorage.setItem("jhap_gl_retry","1");}catch(e){}
+      setTimeout(function(){location.reload();},900);
+    }
+  }
+  throw new Error("WebGL unavailable");
+})();
+try{sessionStorage.removeItem("jhap_gl_retry");}catch(e){}
 window.renderer=renderer;
+renderer.domElement.addEventListener("webglcontextlost",function(e){
+  e.preventDefault();window.__glLost=true;
+  var t=document.getElementById("glToast");if(t)t.style.display="block";
+},false);
+renderer.domElement.addEventListener("webglcontextrestored",function(){
+  window.__glLost=false;
+  var t=document.getElementById("glToast");if(t)t.style.display="none";
+  try{scene.traverse(function(o){if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){m.needsUpdate=true;});}});}catch(e){}
+  try{renderer.setSize(window.innerWidth,window.innerHeight);}catch(e){}
+},false);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,GFX.prCap));
 renderer.setSize(window.innerWidth,window.innerHeight);
 renderer.shadowMap.enabled=!GFX.low;
@@ -3794,7 +3828,7 @@ function loop(now){
       var sp2=1+Math.sin(t*5)*0.045;shieldBubble.scale.set(sp2,1.25*sp2,sp2);
     }
     sun.position.set(G.x+18,30,14);sun.target.position.set(G.x,0,-8);
-    renderer.render(scene,camera);
+    if(!window.__glLost)renderer.render(scene,camera);
   /* auto quality: drop pixel ratio if phone lags */
   window._fpsN=(window._fpsN||0)+1;
   if(!window._fpsT)window._fpsT=performance.now();
@@ -3804,7 +3838,10 @@ function loop(now){
     dynamicQuality(fps);
   }
   }catch(err){
-    var b=$("errBox");b.style.display="block";b.textContent="⚠ "+err.message;
+    if(!/WebGL|webglcontext/i.test((err&&err.message)||"")){
+      var b=$("errBox");b.style.display="block";b.textContent="⚠ Kei samasya bhayo, feri try gara hai.";
+      clearTimeout(window.__errT);window.__errT=setTimeout(function(){b.style.display="none";},4000);
+    }
   }
 }
 
