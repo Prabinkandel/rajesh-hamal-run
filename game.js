@@ -161,12 +161,48 @@ var VOICE_LINES=[
 , {cat:"jhaputh",tag:"JHAPALISH",clip:"jhapalarm1",ne:"Uth! Alarm bajyo!",en:"Jhapalish alarm shout · original record",say:"Uth! Alarm bajyo!",pitch:0.85,rate:1.1}
 , {cat:"jhaputh",tag:"JHAPALISH",clip:"jhapalarm2",ne:"Uth uth! Alarm jasto awaz!",en:"Jhapalish alarm shout · original record",say:"Uth uth!",pitch:0.85,rate:1.1}
 , {cat:"jhapintro",tag:"JHAPALISH",clip:"jhapalarm1",ne:"Uth! Alarm bajyo, daud suru!",en:"Jhapalish alarm shout · original record",say:"Uth!",pitch:0.85,rate:1.1}
+, {cat:"jhapnear",tag:"JHAPALISH",clip:"thuk1",ne:"Thukka!",en:"Jhapalish thukka rant · original clip, strong words bleeped",say:"Thukka!",pitch:0.85,rate:1.05}
+, {cat:"jhaputh",tag:"JHAPALISH",clip:"thuk2",ne:"Thukka!",en:"Jhapalish thukka rant · original clip, strong words bleeped",say:"Thukka!",pitch:0.85,rate:1.05}
+, {cat:"jhappower",tag:"JHAPALISH",clip:"thuk3",ne:"😡 Jhapalish risayo!",en:"Jhapalish thukka rant · original clip, strong words bleeped",say:"Thukka!",pitch:0.85,rate:1.05}
+, {cat:"jhapzone",tag:"JHAPALISH",clip:"thuk4",ne:"Thukka!",en:"Jhapalish thukka rant · original clip, strong words bleeped",say:"Thukka!",pitch:0.85,rate:1.05}
+, {cat:"jhappunch",tag:"JHAPALISH",clip:"thuk5",ne:"😏 Jiskako!",en:"Jhapalish thukka rant · original clip, strong words bleeped",say:"Thukka!",pitch:0.85,rate:1.05}
+, {cat:"jhapcrash",tag:"JHAPALISH",clip:"thuk6",ne:"😡 Angry Jhapalish!",en:"Jhapalish thukka rant · original clip, strong words bleeped",say:"Thukka!",pitch:0.85,rate:1.05}
+, {cat:"jhapintro",tag:"JHAPALISH",clip:"thuk7",ne:"Keepin it real!",en:"Jhapalish thukka rant · original clip, strong words bleeped",say:"Thukka!",pitch:0.85,rate:1.05}
+, {cat:"jhapbas",tag:"JHAPALISH",clip:"thuk8",ne:"Aaaa!",en:"Jhapalish thukka rant · original clip, strong words bleeped",say:"Thukka!",pitch:0.85,rate:1.05}
+, {cat:"jhapnear",tag:"JHAPALISH",clip:"thuk9",ne:"Thukka!",en:"Jhapalish thukka rant · original clip, strong words bleeped",say:"Thukka!",pitch:0.85,rate:1.05}
+, {cat:"jhapzone",tag:"JHAPALISH",clip:"thuk10",ne:"😤 Frustrated!",en:"Jhapalish thukka rant · original clip, strong words bleeped",say:"Thukka!",pitch:0.85,rate:1.05}
+, {cat:"jhappower",tag:"JHAPALISH",clip:"thuk11",ne:"Le le vai!",en:"Jhapalish thukka rant · original clip, strong words bleeped",say:"Thukka!",pitch:0.85,rate:1.05}
+, {cat:"jhapstart",tag:"JHAPALISH",clip:"thuk12",ne:"😂 Haso!",en:"Jhapalish thukka rant · original clip, strong words bleeped",say:"Thukka!",pitch:0.85,rate:1.05}
+, {cat:"jhapdhalki",tag:"JHAPALISH",clip:"thuk13",ne:"Saale!",en:"Jhapalish thukka rant · original clip, strong words bleeped",say:"Thukka!",pitch:0.85,rate:1.05}
+, {cat:"jhapstart",tag:"JHAPALISH",clip:"thuk14",ne:"😡 Angry!",en:"Jhapalish thukka rant · original clip, strong words bleeped",say:"Thukka!",pitch:0.85,rate:1.05}
+, {cat:"jhapcrash",tag:"JHAPALISH",clip:"thuk15",ne:"Gulla chilayo re!",en:"Jhapalish thukka rant · original clip, strong words bleeped",say:"Thukka!",pitch:0.85,rate:1.05}
+, {cat:"jhapintro",tag:"JHAPALISH",clip:"thuk16",ne:"😤 Frustrated!",en:"Jhapalish thukka rant · original clip, strong words bleeped",say:"Thukka!",pitch:0.85,rate:1.05}
+, {cat:"jhapnear",tag:"JHAPALISH",clip:"thuk17",ne:"Machhiki!",en:"Jhapalish thukka rant · original clip, strong words bleeped",say:"Thukka!",pitch:0.85,rate:1.05}
+, {cat:"jhappower",tag:"JHAPALISH",clip:"thuk18",ne:"😄 Maskeko!",en:"Jhapalish thukka rant · original clip, strong words bleeped",say:"Thukka!",pitch:0.85,rate:1.05}
+, {cat:"jhapzone",tag:"JHAPALISH",clip:"thuk19",ne:"Jhapalish Park!",en:"Jhapalish thukka rant · original clip, strong words bleeped",say:"Thukka!",pitch:0.85,rate:1.05}
+, {cat:"jhapstart",tag:"JHAPALISH",clip:"thuk20",ne:"Jhapalish Family!",en:"Jhapalish thukka rant · original clip, strong words bleeped",say:"Thukka!",pitch:0.85,rate:1.05}
+, {cat:"jhapzone",tag:"JHAPALISH",clip:"thuk21",ne:"😡 Angry intro!",en:"Jhapalish thukka rant · original clip, strong words bleeped",say:"Thukka!",pitch:0.85,rate:1.05}
+, {cat:"jhappower",tag:"JHAPALISH",clip:"thuk22",ne:"Thukka!",en:"Jhapalish thukka rant · original clip, strong words bleeped",say:"Thukka!",pitch:0.85,rate:1.05}
+, {cat:"jhapnear",tag:"JHAPALISH",clip:"thuk23",ne:"Keepin it real!",en:"Jhapalish thukka rant · original clip, strong words bleeped",say:"Thukka!",pitch:0.85,rate:1.05}
+, {cat:"jhappower",tag:"JHAPALISH",clip:"thuk24",ne:"Saale!",en:"Jhapalish thukka rant · original clip, strong words bleeped",say:"Thukka!",pitch:0.85,rate:1.05}
+, {cat:"lovemeet",tag:"LOVE",clip:"love1",ne:"💖 Vauju vetyo!!",en:"Love meet · original clip from Prabin video",say:"Vauju vetyo!",pitch:0.9,rate:1.0}
+, {cat:"lovemeet",tag:"LOVE",clip:"love2",ne:"💖 Vauju vetyo!!",en:"Love meet · original clip from Prabin video",say:"Vauju vetyo!",pitch:0.9,rate:1.0}
+, {cat:"lovemeet",tag:"LOVE",clip:"love3",ne:"💖 Vauju vetyo!!",en:"Love meet · original clip from Prabin video",say:"Vauju vetyo!",pitch:0.9,rate:1.0}
+, {cat:"lovemeet",tag:"LOVE",clip:"love4",ne:"💖 Vauju vetyo!!",en:"Love meet · original clip from Prabin video",say:"Vauju vetyo!",pitch:0.9,rate:1.0}
+, {cat:"lovemeet",tag:"LOVE",clip:"love5",ne:"💖 Vauju vetyo!!",en:"Love meet · original clip from Prabin video",say:"Vauju vetyo!",pitch:0.9,rate:1.0}
+, {cat:"lovemeet",tag:"LOVE",clip:"love6",ne:"💖 Vauju vetyo!!",en:"Love meet · original clip from Prabin video",say:"Vauju vetyo!",pitch:0.9,rate:1.0}
+, {cat:"lovemeet",tag:"LOVE",clip:"love7",ne:"💖 Vauju vetyo!!",en:"Love meet · original clip from Prabin video",say:"Vauju vetyo!",pitch:0.9,rate:1.0}
+, {cat:"lovemeet",tag:"LOVE",clip:"love8",ne:"💖 Vauju vetyo!!",en:"Love meet · original clip from Prabin video",say:"Vauju vetyo!",pitch:0.9,rate:1.0}
+, {cat:"lovemeet",tag:"LOVE",clip:"love9",ne:"😂 Dai, girlfriend ley xodyo!",en:"Love meet · original clip from Prabin video",say:"Vauju vetyo!",pitch:0.9,rate:1.0}
+, {cat:"lovemeet",tag:"LOVE",clip:"love10",ne:"😂 Dai, girlfriend ley xodyo!",en:"Love meet · original clip from Prabin video",say:"Vauju vetyo!",pitch:0.9,rate:1.0}
+, {cat:"lovemeet",tag:"LOVE",clip:"love11",ne:"😂 Dai, girlfriend ley xodyo!",en:"Love meet · original clip from Prabin video",say:"Vauju vetyo!",pitch:0.9,rate:1.0}
+, {cat:"lovemeet",tag:"LOVE",clip:"love12",ne:"😂 Dai, girlfriend ley xodyo!",en:"Love meet · original clip from Prabin video",say:"Vauju vetyo!",pitch:0.9,rate:1.0}
 ];
 var soundOn=true, subTimer=null;
 try{soundOn=localStorage.getItem("jhap_sound")!=="off";}catch(e){}
 var audioHidden=false, audioUnlocked=false, audioResumeClip=false, audioResumeEngine=false;
 function audioAllowed(){return soundOn&&!audioHidden&&!document.hidden;}
-var MOOD_BY_CAT={jhapcrash:["😤","Frustrated"],jhaparrest:["😡","Angry"],jhappunch:["😡","Angry"],jhapnear:["😏","Jiskako"],jhappower:["😄","Maskeko"],jhapzone:["😂","Haso"],jhapstart:["🔥","Angry intro"],jhapintro:["🔥","Intro"],jhapgreet:["👋","Greeting"],jhaputh:["⬆️","Uth"],jhapbas:["⬇️","Bas"],jhapdhalki:["↔️","Dhalki"]};
+var MOOD_BY_CAT={jhapcrash:["😤","Frustrated"],jhaparrest:["😡","Angry"],jhappunch:["😡","Angry"],jhapnear:["😏","Jiskako"],jhappower:["😄","Maskeko"],jhapzone:["😂","Haso"],jhapstart:["🔥","Angry intro"],jhapintro:["🔥","Intro"],jhapgreet:["👋","Greeting"],jhaputh:["⬆️","Uth"],jhapbas:["⬇️","Bas"],jhapdhalki:["↔️","Dhalki"],lovemeet:["💖","Love"]};
 function showSubtitle(line,durSec){
   var mood=MOOD_BY_CAT[line.cat];
   $("subText").textContent="\u201c"+(mood?mood[0]+" ":"")+line.ne+"\u201d";
@@ -2095,6 +2131,8 @@ var DIFFS=[{speed:11,accel:0.10,gap:1.25},{speed:14,accel:0.15,gap:1.0},{speed:1
 var G={
   mode:"menu", outfit:5, diff:1,
   lane:1, x:0, y:0, vy:0, jumping:false, sliding:0,
+  laneFromX:0, laneToX:0, laneT:1, laneDur:0.24, laneVel:0,
+  startBlendT:1, startFromX:0, startFromY:0, startFromZ:0, startFromScale:1, startFromRot:0,
   speed:0, distance:0, score:0, coins:0, nearMiss:0,
   best:0, coinBank:0, shield:false, magnetT:0, doubleT:0, invuln:0,
   spawnAcc:0, powerTimer:14, milestone:500, voiceCd:0, shake:0,
@@ -2438,19 +2476,26 @@ function startRun(){
   if(G.mode!=="menu"&&G.mode!=="over")return;
   /* countdown first: heavy audio/fullscreen work deferred off the click */
   stopClip(60);actionVoiceAt=performance.now()+2600;
+  /* capture where the hero is shown now (menu = right side, jail = dragged
+     back) so he glides to centre lane instead of teleporting from the right */
+  G.startFromX=hero.position.x;G.startFromY=hero.position.y;G.startFromZ=hero.position.z;
+  G.startFromScale=hero.scale.x;G.startFromRot=hero.rotation.y;G.startBlendT=0;
   endJailScene(false);
   clearEntities();
   G.lane=1;G.x=0;G.y=0;G.vy=0;G.jumping=false;G.sliding=0;
+  G.laneFromX=0;G.laneToX=0;G.laneT=1;G.laneVel=0;
   G.speed=DIFFS[G.diff].speed;G.distance=0;G.score=0;G.coins=0;G.nearMiss=0;
   G.shield=false;G.magnetT=0;G.doubleT=0;G.slowPowerT=0;G.invuln=0;
   G.energy=30;G.combo=1;coinStreak=0;coinVoiceAt=0;G.comboT=0;G.punchT=0;G.slowT=0;
   G.doubleJumped=false;G.flipT=0;G.bikeT=0;G.flyT=0;G.vehicleFactor=1.32;jetpack.visible=false;setShieldVisual(false);hideAllVehicles();G.walkMode=false;G.runVoiceT=6;G.bikeTimer=rand(13,18);G.wheelieT=0;G.landT=0;G.overT=0;G.meetT=0;hero.rotation.y=0;
   rideBike.visible=false;stopEngine();enterZone(0);
   $("zoneBanner").classList.remove("show");
-  hero.scale.setScalar(1);
   G.spawnAcc=0;G.powerTimer=rand(14,20);G.milestone=500;G.voiceCd=0;
   G.totals.runs++;
-  hero.position.set(0,0,0);hero.rotation.y=0;heroBody.rotation.set(0,0,0);
+  /* start from the captured spot; loop() blends him to centre lane */
+  hero.position.set(G.startFromX,G.startFromY,G.startFromZ);
+  hero.scale.setScalar(G.startFromScale);hero.rotation.y=G.startFromRot;
+  heroBody.rotation.set(0,0,0);heroBody.visible=true;
   $("menu").style.display="none";
   $("hud").style.display="block";
   $("touch").style.display=(window.matchMedia&&matchMedia("(pointer:coarse)").matches)||window.innerWidth<=900?"flex":"none";
@@ -2520,7 +2565,14 @@ function crashInto(obs){
 function move(dir){
   if(G.mode!=="playing")return;
   var nl=clamp(G.lane+dir,0,2);
-  if(nl!==G.lane){G.lane=nl;sfx("swipe");actionVoice("lane",0.4);}
+  if(nl!==G.lane){
+    G.lane=nl;
+    /* smooth lane tween from wherever he is now (interruptible):
+       ease-in-out, so no sudden jump out of the right/left lane */
+    G.laneFromX=G.x;G.laneToX=LANES[nl];G.laneT=0;
+    G.laneDur=clamp(0.17+Math.abs(G.laneToX-G.laneFromX)*0.04,0.19,0.34);
+    sfx("swipe");actionVoice("lane",0.4);
+  }
 }
 function jump(){
   if(G.mode!=="playing"||G.flyT>0)return;
@@ -2671,7 +2723,7 @@ function updatePlay(dt){
   G.score+=spd*dt*(G.doubleT>0?2:1)*1.6;
   if(G.voiceCd>0)G.voiceCd-=dt;
   G.runVoiceT=(G.runVoiceT==null?12:G.runVoiceT)-dt;
-  if(G.runVoiceT<=0){G.runVoiceT=rand(15,22);if(!dialoguePlaying()){actionVoice("run",0.85);}}
+  if(G.runVoiceT<=0){G.runVoiceT=rand(11,17);if(!dialoguePlaying()){actionVoice("run",0.85);}}
   if(G.invuln>0)G.invuln-=dt;
   if(G.magnetT>0)G.magnetT-=dt;
   if(G.doubleT>0)G.doubleT-=dt;
@@ -2689,9 +2741,21 @@ function updatePlay(dt){
     G.dustT=G.sliding>0?0.03:0.09;
     burst(G.x+rand(-0.18,0.18),0.1,0.35,G.sliding>0?0xd8c49a:0xbfae8e,G.sliding>0?3:1,0.7);
   }
-  // lane + vertical physics
+  // lane + vertical physics: fixed-duration ease-in-out tween.
+  // (Old exponential lerp moved ~14% of the lane in the first frame and
+  //  up to 37% after a lag spike, so he seemed to jump in from the side.)
   var targetX=LANES[G.lane];
-  G.x=lerp(G.x,targetX,1-Math.pow(0.0001,dt));
+  if(G.laneT<1){
+    var mdt=Math.min(dt,0.02); /* lag spike must not teleport him */
+    G.laneT=Math.min(1,G.laneT+mdt/G.laneDur);
+    var le=G.laneT*G.laneT*(3-2*G.laneT); /* smoothstep: gentle peak speed */
+    var newX=lerp(G.laneFromX,G.laneToX,le);
+    G.laneVel=(newX-G.x)/Math.max(mdt,0.001);
+    G.x=newX;
+    if(G.laneT>=1){G.x=G.laneToX;G.laneVel=0;}
+  }else{
+    G.x=targetX;G.laneVel=lerp(G.laneVel,0,1-Math.exp(-dt*10));
+  }
   if(G.flyT>0){
     G.jumping=false;G.sliding=0;
     G.y=lerp(G.y,3.6+Math.sin(performance.now()*0.003)*0.14,1-Math.exp(-dt*2.6));
@@ -2701,7 +2765,7 @@ function updatePlay(dt){
   }
   if(G.sliding>0)G.sliding-=dt;
   hero.position.set(G.x,G.y,0);
-  heroBody.rotation.z=clamp((targetX-G.x)*-0.14,-0.4,0.4);
+  heroBody.rotation.z=clamp(G.laneVel*-0.032,-0.34,0.34);
   // world scroll
   roadTex.offset.y=(roadTex.offset.y+spd*dt/10)%1;
   segments.forEach(function(seg){
@@ -2772,20 +2836,40 @@ function updatePlay(dt){
       npc.position.z+=spd*dt;
     }
     npc.position.y=0.22+Math.abs(Math.sin(performance.now()*0.006+ni))*0.05;
-    npc.userData.armR.rotation.z=2.5+Math.sin(performance.now()*0.014)*0.45;
-    npc.userData.armL.rotation.x=Math.sin(performance.now()*0.006)*0.3;
+    if(meeting){
+      /* talking with hands, head nodding toward hero */
+      var tt=performance.now()*0.009;
+      npc.userData.armR.rotation.z=0.7+Math.sin(tt)*0.55;
+      npc.userData.armR.rotation.x=0.7+Math.cos(tt)*0.35;
+      npc.userData.armL.rotation.z=-0.7-Math.cos(tt)*0.55;
+      npc.userData.armL.rotation.x=0.7+Math.sin(tt)*0.35;
+      npc.rotation.x=Math.sin(tt*0.7)*0.06;
+    }else{
+      npc.userData.armR.rotation.z=2.5+Math.sin(performance.now()*0.014)*0.45;
+      npc.userData.armL.rotation.x=Math.sin(performance.now()*0.006)*0.3;
+    }
     var sideLane=(npc.userData.side<0&&G.lane===0)||(npc.userData.side>0&&G.lane===2);
     if(!npc.userData.greeted&&sideLane&&G.bikeT<=0&&G.flyT<=0&&!G.jumping&&
        npc.position.z>-3.4&&npc.position.z<-0.8&&G.meetT<=0){
       npc.userData.greeted=true;npc.userData.meeting=true;
-      G.meetT=1.9;G.meetSide=npc.userData.side;
-      G.invuln=Math.max(G.invuln,2.6);
+      G.meetT=3.6;G.meetSide=npc.userData.side;
+      G.invuln=Math.max(G.invuln,4.4);
       npc.userData.heart.material.opacity=1;
       G.score+=100*G.combo;
       sfx("love");
-      var gpool2=VOICE_LINES.filter(function(l){return l.cat==="girlstart"||l.cat==="girlnear";});
-      if(gpool2.length){var gl=pickLine(gpool2,"npc-girl");speak({cat:gl.cat,clip:gl.clip,ne:"💖 "+gl.ne+" · Bonus +100",en:"Love meet · "+gl.en},2);}
+      var gpool2=VOICE_LINES.filter(function(l){return l.cat==="lovemeet";});
+      if(gpool2.length){var gl=pickLine(gpool2,"lovemeet");speak({cat:"lovemeet",clip:gl.clip,ne:gl.ne+" · Bonus +100",en:"Love meet · original clip"},3);}
       else showSubtitle({ne:"💖 Bhetiyo! Hello! Bonus +100",en:"You stopped to meet her — bonus points!"});
+      /* talk scene: Jhapalish replies; "ui ui" only sometimes (30%), not every meet */
+      setTimeout(function(){
+        if(G.mode!=="playing"||G.meetT<=0)return;
+        if(Math.random()<0.3){
+          speak({cat:"lovemeet",clip:"love11",ne:"💖 Ui ui! 💖",en:"Ui ui · love meet"},2);
+        }else{
+          var rpool=VOICE_LINES.filter(function(l){return l.clip&&l.clip.indexOf("thuk")===0;});
+          if(rpool.length){var rl=pickLine(rpool,"love-reply");speak({cat:rl.cat,clip:rl.clip,ne:"💖 "+rl.ne,en:"Jhapalish replies · original clip"},2);}
+        }
+      },1900);
       burst(npc.position.x,2.1,npc.position.z,0xff6b9d,22,2.4);
       burst(G.x,2.0,0,0xffd75e,14,2.0);
     }else if(!npc.userData.greeted&&npc.position.z>-0.8&&npc.position.z<2){
@@ -2793,7 +2877,7 @@ function updatePlay(dt){
       npc.userData.heart.material.opacity=1;
       G.score+=50*G.combo;
       sfx("love");
-      var gpool=VOICE_LINES.filter(function(l){return l.cat==="girlstart"||l.cat==="girlnear";});
+      var gpool=VOICE_LINES.filter(function(l){return l.cat==="lovemeet"||l.cat==="girlstart"||l.cat==="girlnear";});
       if(gpool.length&&!dialoguePlaying()){var gl2=pickLine(gpool,"npc-girl");speak({cat:gl2.cat,clip:gl2.clip,ne:"💖 "+gl2.ne+" · Bonus +50",en:"Love meet · "+gl2.en},2);}
       else showSubtitle({ne:"👋 Hello! 💖 Bonus +50 · Chheu lane ma gaye bhetna milchha!",en:"Go to her side lane to stop and meet her!"});
       burst(npc.position.x,2.1,npc.position.z,0xff6b9d,16,2.2);
@@ -3167,10 +3251,19 @@ function animateHero(dt,t){
     _jr(H.legL.hip,"x",0.08,kFast);_jr(H.legR.hip,"x",-0.08,kFast);
     _jr(H.legL.knee,"x",-0.12,kFast);_jr(H.legR.knee,"x",-0.12,kFast);
     var waveArm=G.meetSide>0?H.armR:H.armL, otherArm=G.meetSide>0?H.armL:H.armR;
-    _jr(waveArm.sh,"z",G.meetSide*(2.45+Math.sin(t*11)*0.4),kFast);
-    _jr(waveArm.sh,"x",0.15,kMed);_jr(waveArm.el,"x",0.35+Math.sin(t*11)*0.3,kFast);
-    _jr(otherArm.sh,"x",Math.sin(t*3)*0.12,kMed);_jr(otherArm.sh,"z",-G.meetSide*0.22,kMed);
-    _jr(otherArm.el,"x",0.5,kMed);
+    /* first second: wave hello; then talk with both hands */
+    var meetAge=3.6-G.meetT;
+    if(meetAge<1.0){
+      _jr(waveArm.sh,"z",G.meetSide*(2.45+Math.sin(t*11)*0.4),kFast);
+      _jr(waveArm.sh,"x",0.15,kMed);_jr(waveArm.el,"x",0.35+Math.sin(t*11)*0.3,kFast);
+      _jr(otherArm.sh,"x",Math.sin(t*3)*0.12,kMed);_jr(otherArm.sh,"z",-G.meetSide*0.22,kMed);
+      _jr(otherArm.el,"x",0.5,kMed);
+    }else{
+      _jr(waveArm.sh,"z",G.meetSide*(0.75+Math.sin(t*7)*0.4),kFast);
+      _jr(waveArm.sh,"x",0.75+Math.cos(t*7)*0.3,kFast);_jr(waveArm.el,"x",0.8+Math.sin(t*7)*0.35,kFast);
+      _jr(otherArm.sh,"z",-G.meetSide*(0.75+Math.cos(t*7)*0.4),kFast);
+      _jr(otherArm.sh,"x",0.75+Math.sin(t*7)*0.3,kFast);_jr(otherArm.el,"x",0.8+Math.cos(t*7)*0.35,kFast);
+    }
     _jr(H.head,"y",G.meetSide*0.35,kMed);_jr(H.head,"x",-0.06,kMed);
     _jr(H.head,"z",Math.sin(t*5)*0.07,kMed);
     H.head.position.y=2.0+Math.abs(Math.sin(t*6))*0.02;
@@ -3352,6 +3445,14 @@ function loop(now){
     var t=now/1000;
     if(G.mode==="countdown"){
       G.countT+=dt;
+      /* glide hero from menu/jail spot into centre lane (no right-side jump) */
+      if(G.startBlendT<1){
+        G.startBlendT=Math.min(1,G.countT/0.85); /* real-time: done before GO even at low FPS */
+        var be=G.startBlendT*G.startBlendT*(3-2*G.startBlendT);
+        hero.position.set(lerp(G.startFromX,0,be),lerp(G.startFromY,0,be),lerp(G.startFromZ,0,be));
+        hero.scale.setScalar(lerp(G.startFromScale,1,be));
+        hero.rotation.y=lerp(G.startFromRot,0,be);
+      }
       var step=Math.floor(G.countT/0.75);
       if(step!==G.countStep&&step<4){
         G.countStep=step;
@@ -3392,8 +3493,9 @@ function loop(now){
     }else{
       var asp2=window.innerWidth/Math.max(window.innerHeight,1);wantPos=new THREE.Vector3(G.x*0.55,4.7+G.y*(G.flyT>0?0.62:0.35),(asp2>1.95?9.4:asp2<1.25?9.0:8.4)+(G.flyT>0?1.2:0));
       wantLook=new THREE.Vector3(G.x*0.72,1.25+(G.flyT>0?1.7:0),-9);
+      if(G.meetT>0){wantPos=new THREE.Vector3(G.x*0.65,2.7,6.4);wantLook=new THREE.Vector3(G.x+G.meetSide*0.75,1.3,-1);}
     }
-    var k=1-Math.pow(0.001,dt);
+    var k=1-Math.exp(-Math.min(dt,0.02)*5.5); /* no camera jump on lag spike */
     camPos.lerp(wantPos,k);camLook.lerp(wantLook,k);
     var _asp=window.innerWidth/Math.max(window.innerHeight,1);var baseFov=_asp<0.85?76:_asp>2?52:_asp<1.25?64:58;
     var wantFov=baseFov+((G.mode==="playing")?clamp((G.speed-13)*0.55,0,7)+(G.bikeT>0?5:0)+(G.flyT>0?4:0):0);
@@ -3610,7 +3712,7 @@ updateHUD();
 requestAnimationFrame(loop);
 
 /* lazy audio chunks: menu paints first, audio loads after */
-;(function(){var V="20261221b",loaded={};
+;(function(){var V="20261221thuk1",loaded={};
 function load(n,cb){if(loaded[n]){if(cb)cb();return;}loaded[n]=1;var s=document.createElement("script");s.src=n+"?v="+V;s.async=true;s.onload=function(){if(cb)cb();};s.onerror=function(){loaded[n]=0;};document.head.appendChild(s);}
 window.__loadAudioCore=function(){load("audio-core.js");load("audio-songs.js",function(){try{if(songWanted&&!songAudio)playNextSong();}catch(e){}});};
 window.__loadAudioRest=function(){load("audio-rest.js");};
