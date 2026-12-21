@@ -79,7 +79,7 @@ var VOICE_LINES=[
  {cat:"jhapnear",tag:"JHAPALISH",clip:"jhap25",ne:"Keepin it real, vai!",en:"Jhapalish original voice clip",say:"Keepin it real, vai!",pitch:0.85,rate:1.05},
  {cat:"jhappunch",tag:"JHAPALISH",clip:"jhap26",ne:"Thukka!",en:"Jhapalish original voice clip",say:"Thukka!",pitch:0.85,rate:1.05},
  {cat:"jhapcrash",tag:"JHAPALISH",clip:"jhap27",ne:"Thukka! [bleep]",en:"Jhapalish original voice clip",say:"Thukka! ",pitch:0.85,rate:1.05},
- {cat:"jhaparrest",tag:"JHAPALISH",clip:"nepalpolicefull",ne:"Nepal Police!",en:"Nepal Police full original sound (35.9s)",say:"Nepal Police!",pitch:0.85,rate:1.05,subCap:6},
+ {cat:"jhaparrest",tag:"JHAPALISH",clip:"nepalpolicefull",ne:"Nepal Police!",en:"Nepal Police original sound from 4s (31.9s)",say:"Nepal Police!",pitch:0.85,rate:1.05,subCap:6},
  {cat:"energy",tag:"JHAPALISH",clip:"chinipani1",ne:"Chini pani!",en:"Extreme Energy reaction · original clip",say:"Chini pani!",pitch:0.85,rate:1.05},
  {cat:"jhaparrest",tag:"JHAPALISH",clip:"nepalpolice2",ne:"Nepal Police!",en:"Jhapalish Nepal Police original voice",say:"Nepal Police!",pitch:0.85,rate:1.05},
  {cat:"jhaparrest",tag:"JHAPALISH",clip:"jhaparrest",ne:"Malai arrest garxas?!",en:"Jhapalish angry-to-police original voice",say:"Malai arrest garxas?!",pitch:0.85,rate:1.05},
