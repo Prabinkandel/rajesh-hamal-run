@@ -1860,32 +1860,107 @@ var FOOD_DEFS=[
   {emoji:"🥟",name:"Momo",text:"🥟 Momo khau! +75",color:0xffd75e},
   {emoji:"🍵",name:"Chiya",text:"🍵 Chiya time! +75",color:0xfb923c},
   {emoji:"🍖",name:"Masu",text:"🍖 Masu lover! +75",color:0xe63946},
-  {emoji:"⚡",name:"Energy Drink",kind:"energy",text:"⚡ Energy full! +75",color:0x38bdf8}
+  {emoji:"⚡",name:"Extreme Energy",kind:"energy",text:"⚡ EXTREME ENERGY! +75",color:0x2447d6}
 ];
 function makeFood(){
   var def=pick(FOOD_DEFS);
   var g=new THREE.Group();
   if(def.kind==="energy"){
-    /* generic energy-drink bottle: blue body, silver neck/cap, ENERGY label, no brand */
+    /* Generic slim energy can inspired by Prabin's reference photo:
+       royal-blue body, silver diagonal panels, yellow brush X, red bold
+       EXTREME lettering and a white CLASSIC band. No brand logo copied. */
     var bottle=new THREE.Group();
-    var bodyM=new THREE.MeshStandardMaterial({color:0x0b5fa5,roughness:0.18,metalness:0.55,emissive:0x0b5fa5,emissiveIntensity:0.25});
-    var body=new THREE.Mesh(new THREE.CylinderGeometry(0.30,0.32,0.92,24),bodyM);body.castShadow=true;bottle.add(body);
-    var shoulder=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.30,0.26,24),bodyM);shoulder.position.y=0.59;bottle.add(shoulder);
-    var neck=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.13,0.18,20),new THREE.MeshStandardMaterial({color:0xd7dde6,roughness:0.15,metalness:0.9}));
-    neck.position.y=0.80;bottle.add(neck);
-    var cap=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,0.13,20),new THREE.MeshStandardMaterial({color:0xf5b921,roughness:0.3,metalness:0.6,emissive:0xf5b921,emissiveIntensity:0.35}));
-    cap.position.y=0.95;bottle.add(cap);
-    var labelTex=canvasTex(256,256,function(c,w,h){
-      c.fillStyle="#062b4d";c.fillRect(0,0,w,h);
-      c.fillStyle="#38bdf8";c.fillRect(0,18,w,10);c.fillRect(0,h-28,w,10);
-      c.textAlign="center";c.fillStyle="#ffd75e";c.font="900 92px sans-serif";c.fillText("⚡",w/2,118);
-      c.fillStyle="#ffffff";c.font="900 40px sans-serif";c.fillText("ENERGY",w/2,182);
-      c.fillStyle="#7dd3fc";c.font="700 24px sans-serif";c.fillText("FULL POWER",w/2,218);
+    var labelTex=canvasTex(1024,640,function(c,w,h){
+      function panel(x){
+        var cx=x+256;
+        var grad=c.createLinearGradient(x,0,x+512,0);
+        grad.addColorStop(0,"#101f8f");grad.addColorStop(0.28,"#2447d6");
+        grad.addColorStop(0.52,"#3157ea");grad.addColorStop(0.78,"#1732b8");
+        grad.addColorStop(1,"#0d1d7d");
+        c.fillStyle=grad;c.fillRect(x,0,512,h);
+
+        /* broad silver diagonal artwork, similar energy to the reference */
+        c.save();c.beginPath();c.rect(x,0,512,h);c.clip();
+        c.fillStyle="#e8edf5";
+        c.beginPath();
+        c.moveTo(x+54,132);c.lineTo(x+190,42);c.lineTo(x+512,42);
+        c.lineTo(x+512,126);c.lineTo(x+306,126);c.lineTo(x+306,252);
+        c.lineTo(x+512,252);c.lineTo(x+512,336);c.lineTo(x+306,336);
+        c.lineTo(x+190,440);c.lineTo(x+54,440);c.lineTo(x+54,336);
+        c.lineTo(x+190,336);c.lineTo(x+190,210);c.lineTo(x+54,210);
+        c.closePath();c.fill();
+        c.fillStyle="#2447d6";c.fillRect(x+190,126,116,210);
+        c.restore();
+
+        c.textAlign="center";c.textBaseline="alphabetic";
+        c.fillStyle="#ff1838";c.font="900 31px Arial, sans-serif";
+        c.fillText("#EXTREMEENERGY",cx,38);
+
+        /* hand-painted yellow X */
+        c.save();c.translate(cx+58,372);c.rotate(-0.08);
+        c.strokeStyle="#ffe600";c.lineCap="round";
+        c.lineWidth=34;c.beginPath();c.moveTo(-112,-76);c.lineTo(112,76);c.stroke();
+        c.lineWidth=30;c.beginPath();c.moveTo(104,-82);c.lineTo(-92,88);c.stroke();
+        c.lineWidth=10;c.beginPath();c.moveTo(-128,-52);c.lineTo(-84,-38);c.stroke();
+        c.beginPath();c.moveTo(86,58);c.lineTo(132,72);c.stroke();
+        c.restore();
+
+        c.fillStyle="#ff1838";c.font="900 88px Arial Black, Arial, sans-serif";
+        c.fillText("EXTREME",cx,492);
+        c.fillStyle="#ffffff";c.font="900 39px Arial, sans-serif";
+        c.fillText("ENERGY",cx,535);
+        c.fillStyle="#ff1838";
+        c.fillRect(x+58,508,58,7);c.fillRect(x+58,522,58,7);
+        c.fillRect(x+396,508,58,7);c.fillRect(x+396,522,58,7);
+
+        /* white classic band near the base */
+        c.fillStyle="#f4f6fa";c.fillRect(x,562,512,42);
+        c.fillStyle="#1732b8";c.font="900 27px Arial, sans-serif";
+        c.fillText("CLASSIC",cx,594);
+
+        /* chilled condensation droplets */
+        for(var i=0;i<150;i++){
+          var dx=x+((i*73)%512),dy=(i*47)%640,r=1+(i%4);
+          c.beginPath();c.arc(dx,dy,r,0,Math.PI*2);
+          c.fillStyle="rgba(255,255,255,"+(0.16+(i%5)*0.05)+")";c.fill();
+        }
+      }
+      panel(0);panel(512);
     });
-    var label=new THREE.Mesh(new THREE.CylinderGeometry(0.315,0.325,0.58,24,1,true),
-      new THREE.MeshStandardMaterial({map:labelTex,roughness:0.25,metalness:0.3}));
-    label.position.y=-0.05;bottle.add(label);
-    bottle.rotation.z=0.14;
+    labelTex.wrapS=THREE.RepeatWrapping;
+
+    var canMat=new THREE.MeshStandardMaterial({
+      map:labelTex,roughness:0.22,metalness:0.48,
+      emissive:0x102a8a,emissiveIntensity:0.16
+    });
+    var body=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.34,1.18,40,1,false),canMat);
+    body.castShadow=true;bottle.add(body);
+
+    var silver=new THREE.MeshStandardMaterial({color:0xd9e0ea,roughness:0.16,metalness:0.95});
+    var darkSilver=new THREE.MeshStandardMaterial({color:0x9aa5b5,roughness:0.24,metalness:0.9});
+
+    /* tapered aluminium shoulders and rolled rims */
+    var topShoulder=new THREE.Mesh(new THREE.CylinderGeometry(0.285,0.34,0.11,40),silver);
+    topShoulder.position.y=0.645;bottle.add(topShoulder);
+    var bottomShoulder=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.29,0.10,40),darkSilver);
+    bottomShoulder.position.y=-0.64;bottle.add(bottomShoulder);
+
+    var top=new THREE.Mesh(new THREE.CylinderGeometry(0.285,0.285,0.035,40),silver);
+    top.position.y=0.715;bottle.add(top);
+    var topRim=new THREE.Mesh(new THREE.TorusGeometry(0.285,0.025,10,44),silver);
+    topRim.rotation.x=Math.PI/2;topRim.position.y=0.735;bottle.add(topRim);
+    var bottomRim=new THREE.Mesh(new THREE.TorusGeometry(0.29,0.024,10,44),darkSilver);
+    bottomRim.rotation.x=Math.PI/2;bottomRim.position.y=-0.69;bottle.add(bottomRim);
+
+    /* pull tab and rivet */
+    var tab=new THREE.Mesh(new THREE.TorusGeometry(0.105,0.018,8,28),darkSilver);
+    tab.rotation.x=Math.PI/2;tab.scale.set(0.72,1.25,1);
+    tab.position.set(0,0.745,0.035);bottle.add(tab);
+    var rivet=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,0.025,20),darkSilver);
+    rivet.position.set(0,0.745,-0.09);bottle.add(rivet);
+
+    bottle.rotation.z=0.10;
+    bottle.rotation.y=1.6;
     g.add(bottle);g.userData.ring=null;g.userData.bottle=bottle;
   }else{
     var tex=canvasTex(160,160,function(c,w,h){
