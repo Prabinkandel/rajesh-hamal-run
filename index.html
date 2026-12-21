@@ -180,7 +180,7 @@ h1 .l2{display:block;font-size:clamp(48px,7.5vw,86px);color:#f5b921;text-shadow:
 <!-- MENU -->
 <div id="menu">
   <div id="menuLeft">
-    <span id="verBadge">★ V3.0 · BIKE RIDE · GIRL + RATAN KARKI</span>
+    <span id="verBadge">★ FINAL · REAL FACE · PERFECT SOUND</span>
     <h1 class="cond"><span class="l1">Maha Nayak</span><span class="l2">Run!!!</span></h1>
     <p id="tagline">राजेश हमालसँग काठमाडौंको सडकमा दौड!</p>
     <p id="quote">“साथीको लागि यो हात सलाम, दुश्मनको लागि यो हात फलाम!” — महानायकको शैलीमा बाधा छल्दै, सिक्का टिप्दै, संवाद बोल्दै दौडनुहोस्।</p>
@@ -347,7 +347,7 @@ bike:"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYzLjE2LjEwMAAAAAA
 };
 var VOICE_LINES=[
  {cat:"start",tag:"ORIGINAL",clip:"start",ne:"शंकर हुँ म, शंकर!",en:"Original film dialogue clip",say:"Shankar hoon ma, Shankar!"},
- {cat:"punch",tag:"ORIGINAL",clip:"punch",ne:"महानायकको original dialogue!",en:"Original film dialogue clip",say:"Maha Nayak ko original dialogue!"},
+ {cat:"punch",tag:"ORIGINAL",clip:"punch",ne:"यो हात साथीको लागि सलाम हो, दुश्मनको लागि फलाम हो!",en:"Shankar \u00b7 famous dialogue \u00b7 original clip",say:"Yo haat sathi ko lagi salam ho, dusman ko lagi falam ho!"},
  {cat:"nearmiss",tag:"ORIGINAL",clip:"nearmiss",ne:"महानायकको original dialogue!",en:"Original film dialogue clip",say:"Maha Nayak ko original dialogue!"},
  {cat:"power",tag:"ORIGINAL",clip:"powerup",ne:"महानायकको original dialogue!",en:"Original film dialogue clip",say:"Maha Nayak ko original dialogue!"},
  {cat:"zone",tag:"ORIGINAL",clip:"zone",ne:"महानायकको original dialogue!",en:"Original film dialogue clip",say:"Maha Nayak ko original dialogue!"},
@@ -366,51 +366,93 @@ var VOICE_LINES=[
  {cat:"girlnear",tag:"GIRL",clip:"girl3",ne:"Girl runner को original आवाज!",en:"Girl voice clip (lip-sync video)",say:"Girl runner!"}
 ];
 var soundOn=true, subTimer=null;
-function showSubtitle(line){
-  $("subText").textContent="“"+line.ne+"”";
+function showSubtitle(line,durSec){
+  $("subText").textContent="\u201c"+line.ne+"\u201d";
   $("subSub").textContent=line.en;
   $("subtitle").classList.add("show");
   clearTimeout(subTimer);
-  subTimer=setTimeout(function(){$("subtitle").classList.remove("show");},3400);
+  var ms=durSec?Math.max(1700,durSec*1000+450):3400;
+  subTimer=setTimeout(function(){$("subtitle").classList.remove("show");},ms);
 }
-var curClip=null;
-function stopClip(){if(curClip){try{curClip.pause();curClip.currentTime=0;}catch(e){}curClip=null;}}
-function playClip(name){
-  if(!soundOn||!VOICE_CLIPS[name])return false;
+/* Dialogue manager: a playing dialogue is NEVER hard-cut in the middle.
+   Lower/equal priority lines queue and play after it finishes; only a
+   higher-priority line (crash/start/user tap) takes over, and then the
+   current clip fades out cleanly first. */
+var curClip=null, curPrio=0, queuedSpeak=null, clipFadeInt=null;
+function fadeOutAudio(a,ms,done){
+  if(!a){if(done)done();return;}
+  var v0=a.volume, t0=performance.now();
+  var iv=setInterval(function(){
+    var k=(performance.now()-t0)/ms;
+    if(k>=1){clearInterval(iv);try{a.pause();a.currentTime=0;a.volume=v0;}catch(e){}if(done)done();}
+    else{try{a.volume=v0*(1-k);}catch(e){clearInterval(iv);if(done)done();}}
+  },16);
+}
+function stopClip(fadeMs){
+  queuedSpeak=null;
+  if(curClip){var a=curClip;curClip=null;curPrio=0;fadeOutAudio(a,fadeMs==null?160:fadeMs);}
+}
+function dialoguePlaying(){return !!(curClip&&!curClip.paused&&!curClip.ended);}
+function startClipNow(line,prio){
   try{
-    stopClip();
-    stopClip();if("speechSynthesis" in window)speechSynthesis.cancel();
-    curClip=new Audio(VOICE_CLIPS[name]);
-    curClip.volume=1;
-    var p=curClip.play();
-    if(p&&p.catch)p.catch(function(){});
+    if("speechSynthesis" in window)speechSynthesis.cancel();
+    var a=new Audio(VOICE_CLIPS[line.clip]);
+    a.volume=0; curClip=a; curPrio=prio;
+    var fadeIn=setInterval(function(){
+      if(curClip!==a){clearInterval(fadeIn);return;}
+      a.volume=Math.min(1,a.volume+0.14);
+      if(a.volume>=1)clearInterval(fadeIn);
+    },14);
+    a.addEventListener("loadedmetadata",function(){
+      if(curClip===a&&isFinite(a.duration))showSubtitle(line,a.duration);
+    });
+    a.addEventListener("ended",function(){
+      if(curClip===a){curClip=null;curPrio=0;}
+      if(queuedSpeak){var q=queuedSpeak;queuedSpeak=null;speak(q.line,q.prio);}
+    });
+    showSubtitle(line,0);
+    var pr=a.play(); if(pr&&pr.catch)pr.catch(function(){if(curClip===a){curClip=null;curPrio=0;}});
     return true;
-  }catch(e){return false;}
+  }catch(e){curClip=null;curPrio=0;return false;}
 }
-/* hey-punch-v3: short SFX clips (hey shout + punch), independent of dialogue */
+function playClip(name){return startClipNow({clip:name,ne:"",en:""},3);}
 var sfxClips={}, heyCdUntil=0, heyTimer=null;
 function playSfxClip(name,vol,delay){
   if(!soundOn||!VOICE_CLIPS[name])return;
   var go=function(){
     if(!soundOn)return;
     try{
-      if(sfxClips[name])sfxClips[name].pause();
       var a=new Audio(VOICE_CLIPS[name]);
-      a.volume=(vol==null?1:vol); sfxClips[name]=a;
-      var p=a.play(); if(p&&p.catch)p.catch(function(){});
+      a.volume=(vol==null?1:vol);
+      if(!sfxClips[name])sfxClips[name]=[];
+      sfxClips[name].push(a);
+      a.addEventListener("ended",function(){
+        var arr=sfxClips[name]||[];var i=arr.indexOf(a);if(i>=0)arr.splice(i,1);
+      });
+      var pr=a.play(); if(pr&&pr.catch)pr.catch(function(){});
     }catch(e){}
   };
   if(delay)setTimeout(go,delay); else go();
 }
-function stopSfxClips(){for(var k in sfxClips){try{sfxClips[k].pause();sfxClips[k].currentTime=0;}catch(e){}}sfxClips={};}
-function dialoguePlaying(){return !!(curClip&&!curClip.paused&&!curClip.ended);}
+function stopSfxClips(){
+  for(var k in sfxClips){(sfxClips[k]||[]).forEach(function(a){fadeOutAudio(a,110);});}
+  sfxClips={};
+}
 var engineAudio=null;
 function startEngine(){
   if(!soundOn||!VOICE_CLIPS.bike||engineAudio)return;
-  try{engineAudio=new Audio(VOICE_CLIPS.bike);engineAudio.loop=true;engineAudio.volume=0.32;
-    var p=engineAudio.play();if(p&&p.catch)p.catch(function(){});}catch(e){engineAudio=null;}
+  try{engineAudio=new Audio(VOICE_CLIPS.bike);engineAudio.loop=true;engineAudio.volume=0;
+    var a=engineAudio,pr=a.play();if(pr&&pr.catch)pr.catch(function(){});
+    var iv=setInterval(function(){
+      if(engineAudio!==a){clearInterval(iv);return;}
+      a.volume=Math.min(0.32,a.volume+0.04);
+      if(a.volume>=0.32)clearInterval(iv);
+    },40);
+  }catch(e){engineAudio=null;}
 }
-function stopEngine(){if(engineAudio){try{engineAudio.pause();}catch(e){}engineAudio=null;}}
+function stopEngine(){
+  if(engineAudio){var a=engineAudio;engineAudio=null;fadeOutAudio(a,220);}
+}
 function flashHey(){
   var el=$("heyFlash"); if(!el)return;
   el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
@@ -424,12 +466,24 @@ function heyShout(){
   flashHey();
   return true;
 }
-function speak(line){
-  showSubtitle(line);
-  if(line.clip&&playClip(line.clip))return;
+function speak(line,prio){
+  prio=(prio==null?3:prio);
+  if(line.clip&&VOICE_CLIPS[line.clip]&&soundOn){
+    if(dialoguePlaying()){
+      if(prio>curPrio){
+        var old=curClip;curClip=null;curPrio=0;
+        fadeOutAudio(old,170,function(){startClipNow(line,prio);});
+        return;
+      }
+      if(!queuedSpeak||prio>=queuedSpeak.prio)queuedSpeak={line:line,prio:prio};
+      return;
+    }
+    startClipNow(line,prio);
+    return;
+  }
+  showSubtitle(line,0);
   if(!soundOn||!("speechSynthesis" in window))return;
   try{
-    speechSynthesis.cancel();
     var u=new SpeechSynthesisUtterance(line.say);
     var voices=speechSynthesis.getVoices();
     var v=null;
@@ -830,10 +884,10 @@ function jacketFrontTex(o){
 }
 var hero=new THREE.Group(), heroBody=new THREE.Group();
 hero.add(heroBody);scene.add(hero);
-var H={jacketMats:[],pantsMats:[],shoeMats:[],hairStrands:[],flaps:[],moustache:[]};
+var H={jacketMats:[],pantsMats:[],shoeMats:[],hairStrands:[],flaps:[],moustache:[],brows:[],eyes:[],cheeks:[],sideLocks:[],burns:[],blush:[],lashes:[],lips:[],noseParts:[]};
 (function buildHero(){
-  var skinM=new THREE.MeshStandardMaterial({map:skinTex,color:0xe9bd8f,roughness:0.58});
-  var skinDark=new THREE.MeshStandardMaterial({map:skinTex,color:0xe8c9a4,roughness:0.62});
+  var skinM=new THREE.MeshStandardMaterial({map:skinTex,color:0xf6e7d2,roughness:0.58});
+  var skinDark=new THREE.MeshStandardMaterial({map:skinTex,color:0xeed9ba,roughness:0.62});
   var hairM=new THREE.MeshStandardMaterial({map:hairTex,roughness:0.82});
   var jacketM=new THREE.MeshStandardMaterial({map:fabricTex,color:0x2a2b31,roughness:0.72});
   var pantsM=new THREE.MeshStandardMaterial({map:denimTex,color:0x51688c,roughness:0.85});
@@ -853,9 +907,9 @@ var H={jacketMats:[],pantsMats:[],shoeMats:[],hairStrands:[],flaps:[],moustache:
   H.torsoMat=new THREE.MeshStandardMaterial({map:jacketFrontTex(OUTFITS[0]),roughness:0.7});
   H.torso=new THREE.Mesh(new THREE.CylinderGeometry(0.258,0.198,0.76,30,1),H.torsoMat);
   H.torso.scale.set(1.18,1,0.74);H.torso.position.y=1.40;H.torso.castShadow=true;heroBody.add(H.torso);
-  var chestTop=ball(0.24,jacketM,1.28,0.62,0.78);chestTop.position.y=1.73;heroBody.add(chestTop);
+  var chestTop=ball(0.24,jacketM,1.12,0.62,0.78);chestTop.position.y=1.73;heroBody.add(chestTop);
   [-1,1].forEach(function(sd){
-    var delt=ball(0.115,jacketM,1,1.18,1);delt.position.set(sd*0.305,1.67,0);heroBody.add(delt);
+    var delt=ball(0.105,jacketM,1,1.18,1);delt.position.set(sd*0.285,1.67,0);heroBody.add(delt);
     var flap=new THREE.Mesh(new THREE.BoxGeometry(0.15,0.3,0.025),jacketM);
     flap.geometry.translate(0,-0.15,0);
     flap.position.set(sd*0.17,1.13,-0.155);flap.rotation.set(0.18,sd*0.35,sd*0.1);
@@ -878,18 +932,18 @@ var H={jacketMats:[],pantsMats:[],shoeMats:[],hairStrands:[],flaps:[],moustache:
   neck.position.y=1.825;neck.castShadow=true;heroBody.add(neck);
   var trap=ball(0.16,skinDark,1.7,0.5,0.9);trap.position.set(0,1.77,0.05);heroBody.add(trap);
   H.head=new THREE.Group();H.head.position.y=2.0;heroBody.add(H.head);
-  var skull=ball(0.185,skinM,0.9,1.14,0.97);skull.position.y=0.015;H.head.add(skull);
+  var skull=ball(0.185,skinM,0.9,1.14,0.97);skull.position.y=0.015;H.head.add(skull);H.skull=skull;H.head.scale.setScalar(0.9);
   var forehead=ball(0.16,skinM,0.92,0.85,0.9);forehead.position.set(0,0.085,-0.035);H.head.add(forehead);
   [-1,1].forEach(function(sd){
-    var cheek=ball(0.064,skinM,1,0.85,0.78);cheek.position.set(sd*0.096,-0.055,-0.1);H.head.add(cheek);
+    var cheek=ball(0.058,skinM,0.92,0.8,0.62);cheek.position.set(sd*0.09,-0.055,-0.095);H.head.add(cheek);H.cheeks.push(cheek);
     var temple=ball(0.07,skinM,0.7,1,0.9);temple.position.set(sd*0.135,0.06,-0.04);H.head.add(temple);
   });
-  var jawM=new THREE.MeshStandardMaterial({map:stubbleTex,color:0xe9bd8f,roughness:0.66});
+  var jawM=new THREE.MeshStandardMaterial({map:stubbleTex,color:0xf6e7d2,roughness:0.66});
   var jaw=ball(0.135,jawM,0.92,0.95,0.95);jaw.position.set(0,-0.125,-0.03);H.head.add(jaw);H.jaw=jaw;H.jawM=jawM;
   var chin=ball(0.062,jawM,1.05,0.8,0.9);chin.position.set(0,-0.205,-0.085);H.head.add(chin);H.chin=chin;
   /* nose */
   var noseBridge=cap(0.021,0.07,skinDark);noseBridge.position.set(0,-0.005,-0.172);noseBridge.rotation.x=0.28;H.head.add(noseBridge);
-  var noseTip=ball(0.034,skinM,1.05,0.9,0.95);noseTip.position.set(0,-0.062,-0.19);H.head.add(noseTip);
+  var noseTip=ball(0.034,skinM,1.05,0.9,0.95);noseTip.position.set(0,-0.062,-0.19);H.head.add(noseTip);H.noseParts.push(noseBridge,noseTip);
   [-1,1].forEach(function(sd){
     var wing=ball(0.021,skinDark,1,0.8,0.9);wing.position.set(sd*0.032,-0.078,-0.176);H.head.add(wing);
     var nostril=ball(0.009,new THREE.MeshStandardMaterial({color:0x3a2318,roughness:0.8}),1,0.7,0.6);
@@ -899,21 +953,25 @@ var H={jacketMats:[],pantsMats:[],shoeMats:[],hairStrands:[],flaps:[],moustache:
   var eyeWhite=new THREE.MeshStandardMaterial({color:0xf6f1e8,roughness:0.32});
   var irisM=new THREE.MeshStandardMaterial({color:0x2a1a10,roughness:0.25});
   [-1,1].forEach(function(sd){
-    var eye=ball(0.027,eyeWhite,1.25,0.82,0.62);eye.position.set(sd*0.066,0.028,-0.158);H.head.add(eye);
+    var eye=ball(0.027,eyeWhite,1.25,0.82,0.62);eye.position.set(sd*0.066,0.028,-0.158);H.head.add(eye);H.eyes.push(eye);
     var iris=ball(0.0135,irisM,1,1,0.55);iris.position.set(sd*0.066,0.028,-0.178);H.head.add(iris);
     var pupil=ball(0.006,new THREE.MeshBasicMaterial({color:0x050505}),1,1,0.5);
     pupil.position.set(sd*0.066,0.028,-0.187);H.head.add(pupil);
     var lid=cap(0.008,0.045,skinDark);lid.position.set(sd*0.066,0.052,-0.166);
     lid.rotation.z=Math.PI/2-sd*0.12;H.head.add(lid);
     var brow=cap(0.013,0.055,hairM);brow.position.set(sd*0.068,0.082,-0.166);
-    brow.rotation.z=Math.PI/2+sd*0.22;brow.scale.z=0.55;H.head.add(brow);
-    var ear=ball(0.045,skinM,0.42,0.95,0.72);ear.position.set(sd*0.163,-0.015,0.005);H.head.add(ear);
-    var earIn=ball(0.026,skinDark,0.3,0.7,0.5);earIn.position.set(sd*0.172,-0.012,-0.008);H.head.add(earIn);
+    brow.rotation.z=Math.PI/2+sd*0.22;brow.scale.z=0.55;H.head.add(brow);H.brows.push(brow);
+    var lash=cap(0.005,0.042,hairM);lash.position.set(sd*0.066,0.05,-0.176);
+    lash.rotation.z=Math.PI/2-sd*0.15;lash.visible=false;H.head.add(lash);H.lashes.push(lash);
+    var blush=ball(0.03,new THREE.MeshStandardMaterial({color:0xe88ca0,roughness:0.8}),1.1,0.7,0.4);
+    blush.position.set(sd*0.105,-0.075,-0.125);blush.visible=false;H.head.add(blush);H.blush.push(blush);
+    var ear=ball(0.04,skinM,0.36,0.85,0.62);ear.position.set(sd*0.155,-0.015,0.005);H.head.add(ear);
+    var earIn=ball(0.022,skinDark,0.26,0.62,0.44);earIn.position.set(sd*0.163,-0.012,-0.008);H.head.add(earIn);
   });
   /* lips + moustache */
   var lipM=new THREE.MeshStandardMaterial({color:0x8a4f42,roughness:0.55});
   var lipTop=ball(0.034,lipM,1.35,0.4,0.6);lipTop.position.set(0,-0.144,-0.146);H.head.add(lipTop);H.lipM=lipM;
-  var lipBot=ball(0.031,lipM,1.2,0.48,0.64);lipBot.position.set(0,-0.16,-0.143);H.head.add(lipBot);
+  var lipBot=ball(0.031,lipM,1.2,0.48,0.64);lipBot.position.set(0,-0.16,-0.143);H.head.add(lipBot);H.lips.push(lipTop,lipBot);
   [-1,1].forEach(function(sd){
     var st=cap(0.013,0.046,hairM);st.position.set(sd*0.036,-0.124,-0.152);
     st.rotation.z=Math.PI/2-sd*0.38;st.scale.z=0.6;H.head.add(st);H.moustache.push(st);
@@ -922,9 +980,9 @@ var H={jacketMats:[],pantsMats:[],shoeMats:[],hairStrands:[],flaps:[],moustache:
   H.glasses=new THREE.Group();
   var lensM=new THREE.MeshStandardMaterial({color:0x0a0c10,roughness:0.12,metalness:0.55});
   [-1,1].forEach(function(sd){
-    var lens=ball(0.058,lensM,1.28,0.92,0.34);lens.position.set(sd*0.07,0.032,-0.17);H.glasses.add(lens);
-    var rimT=new THREE.Mesh(new THREE.TorusGeometry(0.058,0.006,8,26),goldM);
-    rimT.position.copy(lens.position);rimT.scale.set(1.28,0.92,1);H.glasses.add(rimT);
+    var lens=ball(0.052,lensM,1.22,0.85,0.34);lens.position.set(sd*0.068,0.032,-0.168);H.glasses.add(lens);
+    var rimT=new THREE.Mesh(new THREE.TorusGeometry(0.052,0.005,8,26),goldM);
+    rimT.position.copy(lens.position);rimT.scale.set(1.22,0.85,1);H.glasses.add(rimT);
     var templeArm=cap(0.006,0.13,goldM);templeArm.position.set(sd*0.152,0.055,-0.09);
     templeArm.rotation.x=Math.PI/2;H.glasses.add(templeArm);
   });
@@ -933,8 +991,8 @@ var H={jacketMats:[],pantsMats:[],shoeMats:[],hairStrands:[],flaps:[],moustache:
   /* ---- trademark long hair: crown, swept fringe, strand locks ---- */
   H.hair=new THREE.Group();H.head.add(H.hair);
   var hairPlain=new THREE.MeshStandardMaterial({color:0x1a1410,roughness:0.78});
-  var crown=ball(0.19,hairPlain,0.95,1.08,0.99);crown.position.set(0,0.065,0.06);H.hair.add(crown);
-  var hairline=ball(0.178,hairPlain,0.95,0.78,0.94);hairline.position.set(0,0.16,-0.028);H.hair.add(hairline);
+  var crown=ball(0.182,hairPlain,0.93,0.96,0.96);crown.position.set(0,0.115,0.085);H.hair.add(crown);H.crown=crown;
+  var hairline=ball(0.168,hairPlain,0.92,0.58,0.9);hairline.position.set(0,0.2,0.005);H.hair.add(hairline);H.hairline=hairline;
   for(var fi=0;fi<0;fi++){
     var fx=-0.12+fi*0.03;
     var fr=cap(0.016,0.11,hairM);
@@ -957,19 +1015,19 @@ var H={jacketMats:[],pantsMats:[],shoeMats:[],hairStrands:[],flaps:[],moustache:
   }
   [-1,1].forEach(function(sd){
     for(var si2=0;si2<3;si2++){
-      var sp=new THREE.Group();sp.position.set(sd*(0.15+si2*0.016),0.1,0.02-si2*0.045);
+      var sp=new THREE.Group();sp.position.set(sd*(0.145+si2*0.014),0.1,0.055-si2*0.04);
       var slen=0.42+si2*0.09;
-      var lock=cap(0.024,slen,hairM);
+      var lock=cap(0.019,slen,hairM);
       lock.geometry.translate(0,-slen/2,0);lock.scale.set(0.9,1,0.55);
       sp.add(lock);sp.rotation.z=sd*0.06;
-      H.hair.add(sp);
+      H.hair.add(sp);H.sideLocks.push(sp);
       H.hairStrands.push({g:sp,phase:si2*0.8+sd,base:sd*0.06,amp:0.07});
     }
-    var burn=cap(0.014,0.09,hairM);burn.position.set(sd*0.15,-0.06,-0.055);burn.scale.z=0.5;H.hair.add(burn);
+    var burn=cap(0.014,0.09,hairM);burn.position.set(sd*0.15,-0.06,-0.055);burn.scale.z=0.5;H.hair.add(burn);H.burns.push(burn);
   });
   /* ---- arms with muscle, fists, fingers ---- */
   function makeArm(side){
-    var sh=new THREE.Group();sh.position.set(side*0.32,1.67,0);heroBody.add(sh);
+    var sh=new THREE.Group();sh.position.set(side*0.30,1.67,0);heroBody.add(sh);
     var upper=cap(0.079,0.21,jacketM);upper.position.y=-0.17;sh.add(upper);
     var bicep=ball(0.086,jacketM,0.95,1.25,0.95);bicep.position.set(0,-0.13,-0.018);sh.add(bicep);
     var el=new THREE.Group();el.position.y=-0.36;sh.add(el);
@@ -1051,20 +1109,20 @@ H.girlExtras=new THREE.Group();H.girlExtras.visible=false;heroBody.add(H.girlExt
   function capG(r,len,m){var x=new THREE.Mesh(new THREE.CapsuleGeometry(r,len,6,14),m);x.castShadow=true;return x;}
   function ballG(r,m,sx,sy,sz){var x=new THREE.Mesh(new THREE.SphereGeometry(r,22,16),m);x.scale.set(sx||1,sy||1,sz||1);x.castShadow=true;return x;}
   /* long ponytail from crown, sways while running */
-  H.ponytail=new THREE.Group();H.ponytail.position.set(0,2.2,0.17);H.girlExtras.add(H.ponytail);
+  H.ponytail=new THREE.Group();H.ponytail.position.set(0,2.16,0.15);H.girlExtras.add(H.ponytail);
   for(var i=0;i<7;i++){
     var px=-0.06+i*0.02, plen=0.72+Math.sin(i/6*Math.PI)*0.2;
     var piv=new THREE.Group();piv.position.set(px,0,Math.abs(i-3)*0.012);
     var strand=capG(0.022,plen,hairGM);strand.geometry.translate(0,-plen/2,0);strand.scale.set(1,1,0.62);
     piv.add(strand);piv.rotation.z=(i-3)*0.05;H.ponytail.add(piv);
   }
-  var band=new THREE.Mesh(new THREE.TorusGeometry(0.085,0.028,10,22),pinkM);
-  band.position.set(0,2.26,0.1);band.rotation.x=0.7;H.girlExtras.add(band);
-  var bow=ballG(0.055,pinkM,1.5,0.7,0.7);bow.position.set(0.13,2.3,0.02);H.girlExtras.add(bow);
+  var band=new THREE.Mesh(new THREE.TorusGeometry(0.062,0.02,10,22),pinkM);
+  band.position.set(0,2.2,0.09);band.rotation.x=0.7;H.girlExtras.add(band);
+  var bow=ballG(0.04,pinkM,1.25,0.65,0.65);bow.position.set(0.1,2.22,0.03);bow.rotation.z=0.5;H.girlExtras.add(bow);
   /* earrings + necklace */
   [-1,1].forEach(function(sd){
     var ear=new THREE.Mesh(new THREE.TorusGeometry(0.032,0.008,8,18),goldM2);
-    ear.position.set(sd*0.168,1.94,0.005);H.girlExtras.add(ear);
+    ear.position.set(sd*0.152,1.92,0.005);H.girlExtras.add(ear);
   });
   var neckl=new THREE.Mesh(new THREE.TorusGeometry(0.09,0.008,8,26),goldM2);
   neckl.position.set(0,1.76,-0.12);neckl.rotation.x=0.42;H.girlExtras.add(neckl);
@@ -1108,9 +1166,9 @@ H.ratanExtras=new THREE.Group();H.ratanExtras.visible=false;heroBody.add(H.ratan
   lens.rotation.x=Math.PI/2;lens.position.set(0.14,1.56,-0.29);H.ratanExtras.add(lens);
   /* youthful cap worn forward */
   var capM=new THREE.MeshStandardMaterial({map:fabricTex,color:0xdc2626,roughness:0.65});
-  var capTop=ballR(0.185,capM,0.95,0.62,0.98);capTop.position.set(0,2.13,0.01);H.ratanExtras.add(capTop);
-  var brim=ballR(0.16,capM,1.05,0.16,0.95);brim.position.set(0,2.08,-0.2);H.ratanExtras.add(brim);
-  var capBtn=ballR(0.035,strapM,1,0.6,1);capBtn.position.set(0,2.245,0.01);H.ratanExtras.add(capBtn);
+  var capTop=ballR(0.185,capM,0.88,0.6,0.92);capTop.position.set(0,2.12,0.015);H.ratanExtras.add(capTop);
+  var brim=ballR(0.135,capM,1.05,0.14,0.62);brim.position.set(0,2.075,-0.165);H.ratanExtras.add(brim);
+  var capBtn=ballR(0.035,strapM,1,0.6,1);capBtn.position.set(0,2.225,0.015);H.ratanExtras.add(capBtn);
 })();
 
 function applyGirl(isGirl,isRatan){
@@ -1118,16 +1176,31 @@ function applyGirl(isGirl,isRatan){
   H.girlExtras.visible=!!isGirl;
   H.ratanExtras.visible=!!isRatan;
   var young=!!isGirl||!!isRatan;
-  H.moustache.forEach(function(m){m.visible=!isGirl;});
+  H.moustache.forEach(function(m){m.visible=!isGirl;m.scale.set(isRatan?0.85:1.1,isRatan?0.8:1.05,0.6);});
   if(H.chain)H.chain.visible=!young;
   if(H.pendant)H.pendant.visible=!young;
   if(H.hairBack)H.hairBack.visible=!isRatan&&!isGirl;
+  H.sideLocks.forEach(function(m){m.visible=!isRatan;});
+  H.burns.forEach(function(m){m.visible=!young;});
+  if(H.hairline)H.hairline.visible=!isRatan;
+  if(H.crown)H.crown.visible=!isRatan;
+  H.blush.forEach(function(m){m.visible=!!isGirl;});
+  H.lashes.forEach(function(m){m.visible=!!isGirl;});
   if(H.jawM)H.jawM.map=young?skinTex:stubbleTex;
   if(H.jawM)H.jawM.needsUpdate=true;
   if(H.lipM)H.lipM.color.setHex(isGirl?0xc2185b:0x8a4f42);
   if(isGirl)H.glasses.visible=false; if(isRatan)H.glasses.visible=true;
+  /* distinct face per character (real proportions, not cartoon) */
+  H.head.scale.setScalar(isGirl?0.87:0.9);
+  if(H.skull)H.skull.scale.set(isGirl?0.86:0.9,isGirl?1.08:1.14,0.97);
+  if(H.jaw)H.jaw.scale.set(isGirl?0.74:(isRatan?0.86:0.96),isGirl?0.86:0.92,0.9);
+  if(H.chin)H.chin.scale.set(isGirl?0.78:(isRatan?0.95:1.18),0.8,0.9);
+  H.cheeks.forEach(function(m){m.scale.set(isGirl?0.82:0.92,isGirl?0.72:0.8,0.62);});
+  H.brows.forEach(function(m){m.scale.set(isGirl?0.85:(isRatan?1.0:1.25),isGirl?0.45:(isRatan?0.85:1.3),0.55);});
+  H.eyes.forEach(function(m){m.scale.set(isGirl?1.38:1.25,isGirl?1.0:0.82,0.62);});
+  H.lips.forEach(function(m,i){m.scale.set(isGirl?1.5:(i?1.2:1.35),isGirl?0.58:(i?0.48:0.4),0.62);});
+  H.noseParts.forEach(function(m){m.scale.setScalar(isGirl?0.85:1);});
 }
-
 /* ================= OBSTACLES / COINS / POWER-UPS ================= */
 var stripeTex=canvasTex(256,64,function(g,w,h){
   g.fillStyle="#f7c948";g.fillRect(0,0,w,h);
@@ -1453,7 +1526,8 @@ function voiceCat(cat,force){
   }
   var pool=VOICE_LINES.filter(function(l){return l.cat===cat;});
   if(!pool.length)pool=VOICE_LINES;
-  G.voiceCd=6.5;speak(pick(pool));heroSalute();
+  var prio=(cat.indexOf("crash")>=0||cat.indexOf("start")>=0)?3:((cat==="punch"||cat==="zone")?2:1);
+  G.voiceCd=6.5;speak(pick(pool),prio);if(G.mode==="menu")heroSalute();
 }
 function voiceLine(i,force){
   voiceCat(["start","punch","nearmiss","power","zone","zone"][i]||"zone",force);
@@ -1601,7 +1675,6 @@ function gameOver(){
   stopEngine();
   burst(G.x,1.2,0,0xe63946,26,3.4);
   burst(G.x,1,0,0xf5b921,18,2.6);
-  stopClip();if("speechSynthesis" in window)speechSynthesis.cancel();
   var d=Math.floor(G.distance);
   var isBest=d>G.best;
   if(isBest)G.best=d;
@@ -1667,10 +1740,10 @@ function punch(){
     G.score+=60*G.combo;
     burst(best.position.x,0.9,best.position.z,0xf5b921,30,3.6);
     burst(best.position.x,0.7,best.position.z,0xe63946,18,2.8);
-    playSfxClip("punchhit",1,110);sfx("break");voiceCat("punch",true);
+    playSfxClip("punchhit",1,185);setTimeout(function(){sfx("break");},185);setTimeout(function(){voiceCat("punch",true);},230);
     scene.remove(best);obstacles.splice(obstacles.indexOf(best),1);
   }else if(best){
-    playSfxClip("punchhit",0.45,110);G.shake=Math.max(G.shake,0.15);
+    playSfxClip("punchhit",0.45,185);G.shake=Math.max(G.shake,0.15);
     showSubtitle({ne:"Falam Punch को लागि energy भर!",en:"Collect coins to charge the Falam Punch (50 energy)!"});
   }
   updateHUD();
@@ -1685,7 +1758,7 @@ function pauseGame(){
   if(G.mode!=="playing")return;
   G.mode="paused";sfx("pause");$("pausePanel").classList.add("open");
   stopEngine();
-  stopClip();stopSfxClips();if("speechSynthesis" in window)speechSynthesis.cancel();
+  stopClip(140);stopSfxClips();if("speechSynthesis" in window)speechSynthesis.cancel();
 }
 function resumeGame(){
   if(G.mode!=="paused")return;
@@ -1860,12 +1933,15 @@ function updatePlay(dt){
   updateHUD();
 }
 
-/* ================= HERO ANIMATION v3 (blended, GTA-style) ================= */
+/* ================= HERO ANIMATION final (corrected joints) =================
+   Hero faces -z. Limb swung FORWARD = rotation.x positive.
+   Knee flexion (shin folds back) = rotation.x NEGATIVE.
+   Elbow flexion (forearm folds forward) = rotation.x POSITIVE.
+   Left limbs swing out with rotation.z negative, right positive. */
 function _jr(obj,axis,target,k){obj.rotation[axis]=lerp(obj.rotation[axis],target,k);}
 function animateHero(dt,t){
   var running=(G.mode==="playing"||G.mode==="countdown");
   var kFast=1-Math.exp(-dt*16), kMed=1-Math.exp(-dt*10), kSlow=1-Math.exp(-dt*6);
-  /* hair + flaps + ponytail + skirt secondary motion */
   var swayAmp=running?1:0.35;
   H.hairStrands.forEach(function(st){
     st.g.rotation.x=(running?0.34:0.05)+Math.sin(t*(running?9:2.2)+st.phase)*st.amp*swayAmp*2.2;
@@ -1883,76 +1959,83 @@ function animateHero(dt,t){
     H.skirt.scale.y=1+Math.sin(t*(running?10:2))*0.04;
   }
   var breathe=G.mode==="menu"?Math.sin(t*1.6)*0.014:0;
-  var torsoW=G.girl?1.02:1.18;
+  var torsoW=G.girl?0.94:1.06;
   H.torso.scale.set(torsoW+breathe,1,0.74+breathe*0.7);
   if(G.saluteT>0)G.saluteT-=dt;
-  var salute=G.saluteT>0&&!running;
+  var salute=(G.saluteT>0||(G.mode==="menu"&&(t%5.2)<1.25))&&!running;
 
-  /* ---- MENU: walking in place + idle + salute ---- */
+  /* ---- MENU: walking in place, contralateral arm/leg swing ---- */
   if(G.mode==="menu"){
-    G.walkPhase+=dt*5.4;
+    G.walkPhase+=dt*5.2;
     var wp=G.walkPhase, ws=Math.sin(wp), wc=Math.cos(wp);
-    heroBody.position.y=Math.abs(wc)*0.035;
-    heroBody.scale.y=1;
-    _jr(heroBody,"x",-0.05,kMed);
-    _jr(heroBody,"y",ws*0.09,kMed);
-    _jr(heroBody,"z",ws*0.03,kMed);
-    _jr(H.legL.hip,"x",ws*0.4,kFast); _jr(H.legR.hip,"x",-ws*0.4,kFast);
-    _jr(H.legL.knee,"x",Math.max(0,-wc)*0.75+0.06,kFast);
-    _jr(H.legR.knee,"x",Math.max(0,wc)*0.75+0.06,kFast);
-    _jr(H.legL.shoe,"x",-ws*0.3,kFast); _jr(H.legR.shoe,"x",ws*0.3,kFast);
-    _jr(H.armL.sh,"x",-ws*0.42,kFast); _jr(H.armL.sh,"z",0.16,kMed);
-    _jr(H.armL.el,"x",-0.55-Math.max(0,ws)*0.25,kFast);
+    heroBody.position.y=Math.abs(wc)*0.032;
+    heroBody.scale.y=1; heroBody.scale.x=1;
+    _jr(heroBody,"x",-0.04,kMed);
+    _jr(heroBody,"y",ws*0.08,kMed);
+    _jr(heroBody,"z",ws*0.025,kMed);
+    _jr(H.legL.hip,"x",ws*0.42,kFast);  _jr(H.legR.hip,"x",-ws*0.42,kFast);
+    _jr(H.legL.hip,"z",-0.03,kMed);     _jr(H.legR.hip,"z",0.03,kMed);
+    _jr(H.legL.knee,"x",-(Math.max(0,wc)*0.85+0.05),kFast);
+    _jr(H.legR.knee,"x",-(Math.max(0,-wc)*0.85+0.05),kFast);
+    _jr(H.legL.shoe,"x",ws*0.32,kFast); _jr(H.legR.shoe,"x",-ws*0.32,kFast);
+    _jr(H.armL.sh,"x",-ws*0.44,kFast);  _jr(H.armL.sh,"z",-0.17,kMed);
+    _jr(H.armL.el,"x",0.5+Math.max(0,-ws)*0.3,kFast);
+    _jr(H.armL.hand,"x",0.1,kMed);
     if(salute){
-      _jr(H.armR.sh,"z",-2.5,kMed); _jr(H.armR.sh,"x",-0.25,kMed);
-      _jr(H.armR.el,"x",-0.45+Math.sin(t*9)*0.22,kFast);
-      _jr(H.head,"z",0.09,kMed); _jr(H.head,"y",0.15,kMed);
+      _jr(H.armR.sh,"z",2.45,kMed); _jr(H.armR.sh,"x",0.15,kMed);
+      _jr(H.armR.el,"x",0.35+Math.sin(t*9)*0.22,kFast);
+      _jr(H.head,"z",0.08,kMed); _jr(H.head,"y",0.12,kMed);
     }else{
-      _jr(H.armR.sh,"x",ws*0.42,kFast); _jr(H.armR.sh,"z",-0.16,kMed);
-      _jr(H.armR.el,"x",-0.55-Math.max(0,-ws)*0.25,kFast);
-      _jr(H.head,"z",Math.sin(t*0.5)*0.04,kSlow);
-      _jr(H.head,"y",Math.sin(t*0.42)*0.22,kSlow);
+      _jr(H.armR.sh,"x",ws*0.44,kFast); _jr(H.armR.sh,"z",0.17,kMed);
+      _jr(H.armR.el,"x",0.5+Math.max(0,ws)*0.3,kFast);
+      _jr(H.head,"z",Math.sin(t*0.5)*0.035,kSlow);
+      _jr(H.head,"y",Math.sin(t*0.42)*0.2,kSlow);
     }
-    _jr(H.head,"x",0.02,kMed);
-    H.head.position.y=2.0+Math.abs(wc)*0.012;
+    _jr(H.armR.hand,"x",0.1,kMed);
+    _jr(H.head,"x",0.03,kMed);
+    H.head.position.y=1.995+Math.abs(wc)*0.01;
     H.hairBack.rotation.x=Math.sin(t*1.3)*0.04+0.08;
     rideBike.visible=false;
     return;
   }
 
-  /* ---- GAME OVER: stumble fall, then lying hero pose ---- */
+  /* ---- GAME OVER: fall backward, arms out ---- */
   if(G.mode==="over"){
     G.overT+=dt;
     var fallK=1-Math.exp(-dt*4.2);
-    heroBody.rotation.x=lerp(heroBody.rotation.x,-1.32,fallK);
-    heroBody.position.y=lerp(heroBody.position.y,-0.62,fallK);
-    heroBody.scale.y=1;
-    _jr(H.armL.sh,"z",1.5,kMed); _jr(H.armR.sh,"z",-1.5,kMed);
-    _jr(H.armL.sh,"x",0.5,kMed); _jr(H.armR.sh,"x",0.5,kMed);
-    _jr(H.armL.el,"x",-0.3,kMed); _jr(H.armR.el,"x",-0.3,kMed);
-    _jr(H.legL.hip,"x",0.25,kMed); _jr(H.legR.hip,"x",-0.15,kMed);
-    _jr(H.legL.knee,"x",0.4,kMed); _jr(H.legR.knee,"x",0.2,kMed);
-    _jr(H.head,"x",0.35,kMed); _jr(H.head,"z",0.15,kMed);
+    heroBody.rotation.x=lerp(heroBody.rotation.x,1.28,fallK);
+    heroBody.position.y=lerp(heroBody.position.y,0.12,fallK);
+    heroBody.scale.y=1; heroBody.scale.x=1;
+    _jr(H.armL.sh,"z",-1.35,kMed); _jr(H.armR.sh,"z",1.35,kMed);
+    _jr(H.armL.sh,"x",0.45,kMed);  _jr(H.armR.sh,"x",0.45,kMed);
+    _jr(H.armL.el,"x",0.35,kMed);  _jr(H.armR.el,"x",0.35,kMed);
+    _jr(H.legL.hip,"x",0.22,kMed); _jr(H.legR.hip,"x",-0.12,kMed);
+    _jr(H.legL.knee,"x",-0.4,kMed);_jr(H.legR.knee,"x",-0.2,kMed);
+    _jr(H.head,"x",-0.3,kMed);     _jr(H.head,"z",0.14,kMed);
     if(rideBike.visible){rideBike.rotation.z=lerp(rideBike.rotation.z,1.2,fallK);
       rideBike.position.y=lerp(rideBike.position.y,-0.25,fallK);}
     return;
   }
 
-  /* ---- COUNTDOWN: ready crouch bounce ---- */
+  /* ---- COUNTDOWN: ready crouch, staggered legs, guard arms ---- */
   if(G.mode==="countdown"){
-    var bounce=Math.abs(Math.sin(t*7))*0.06;
-    heroBody.position.y=-0.08+bounce; heroBody.scale.y=0.96+bounce*0.4;
-    _jr(heroBody,"x",-0.22,kMed); _jr(heroBody,"y",0,kMed);
-    _jr(H.legL.hip,"x",-0.5,kFast); _jr(H.legR.hip,"x",0.35,kFast);
-    _jr(H.legL.knee,"x",0.7,kFast); _jr(H.legR.knee,"x",0.45,kFast);
-    _jr(H.armL.sh,"x",0.55,kFast); _jr(H.armR.sh,"x",-0.55,kFast);
-    _jr(H.armL.el,"x",-1.1,kFast); _jr(H.armR.el,"x",-1.1,kFast);
-    _jr(H.head,"x",-0.08,kMed);
+    var bounce=Math.abs(Math.sin(t*7))*0.05;
+    heroBody.position.y=-0.09+bounce; heroBody.scale.y=0.96+bounce*0.4; heroBody.scale.x=1;
+    _jr(heroBody,"x",-0.24,kMed); _jr(heroBody,"y",0,kMed);
+    _jr(H.legL.hip,"x",0.55,kFast);  _jr(H.legR.hip,"x",-0.4,kFast);
+    _jr(H.legL.knee,"x",-0.75,kFast);_jr(H.legR.knee,"x",-0.5,kFast);
+    _jr(H.legL.shoe,"x",0.2,kFast);  _jr(H.legR.shoe,"x",-0.35,kFast);
+    _jr(H.armL.sh,"x",-0.55,kFast); _jr(H.armR.sh,"x",0.6,kFast);
+    _jr(H.armL.sh,"z",-0.2,kMed);   _jr(H.armR.sh,"z",0.2,kMed);
+    _jr(H.armL.el,"x",1.15,kFast);  _jr(H.armR.el,"x",1.15,kFast);
+    _jr(H.head,"x",0.16,kMed); _jr(H.head,"y",0,kMed); _jr(H.head,"z",0,kMed);
+    H.head.position.y=2.0;
     return;
   }
 
   /* ---- PLAYING ---- */
-  if(running)G.runPhase+=dt*(6+G.speed*0.55)*(G.bikeT>0?0.25:1);
+  var spd=G.speed*(G.bikeT>0?1.32:1);
+  if(running)G.runPhase+=dt*clamp(5.2+spd*0.34,7,11.6)*(G.bikeT>0?0.22:1);
   var ph=G.runPhase, s=Math.sin(ph), c=Math.cos(ph);
   var sliding=G.sliding>0&&!G.jumping&&G.bikeT<=0;
   var squash=G.landT>0?Math.sin((G.landT/0.22)*Math.PI)*0.16:0;
@@ -1960,7 +2043,7 @@ function animateHero(dt,t){
   heroBody.scale.x=1+squash*0.5;
 
   if(G.bikeT>0){
-    /* riding pose: hands on handlebar, feet on pegs, lean with lane */
+    /* riding: thighs forward, knees bent down to pegs, hands forward to bar */
     var lean=clamp((LANES[G.lane]-G.x)*-0.16,-0.42,0.42);
     var wheelie=G.wheelieT>0?Math.sin((G.wheelieT/0.85)*Math.PI)*0.38:0;
     rideBike.visible=true;
@@ -1973,106 +2056,114 @@ function animateHero(dt,t){
     heroBody.position.y=lerp(heroBody.position.y,0.14+Math.sin(t*29)*0.006,kFast);
     _jr(heroBody,"x",-0.2+wheelie*0.55,kFast);
     _jr(heroBody,"y",lean*0.4,kFast);
-    _jr(H.legL.hip,"x",-1.18,kFast); _jr(H.legR.hip,"x",-1.18,kFast);
-    _jr(H.legL.hip,"z",0.22,kFast); _jr(H.legR.hip,"z",-0.22,kFast);
-    _jr(H.legL.knee,"x",1.95,kFast); _jr(H.legR.knee,"x",1.95,kFast);
-    _jr(H.legL.shoe,"x",-0.5,kFast); _jr(H.legR.shoe,"x",-0.5,kFast);
-    _jr(H.armL.sh,"x",-0.82,kFast); _jr(H.armR.sh,"x",-0.82,kFast);
-    _jr(H.armL.sh,"z",0.34,kFast); _jr(H.armR.sh,"z",-0.34,kFast);
-    _jr(H.armL.el,"x",-0.32,kFast); _jr(H.armR.el,"x",-0.32,kFast);
+    _jr(H.legL.hip,"x",1.12,kFast); _jr(H.legR.hip,"x",1.12,kFast);
+    _jr(H.legL.hip,"z",-0.24,kFast);_jr(H.legR.hip,"z",0.24,kFast);
+    _jr(H.legL.knee,"x",-1.85,kFast);_jr(H.legR.knee,"x",-1.85,kFast);
+    _jr(H.legL.shoe,"x",0.55,kFast); _jr(H.legR.shoe,"x",0.55,kFast);
+    _jr(H.armL.sh,"x",0.85,kFast);  _jr(H.armR.sh,"x",0.85,kFast);
+    _jr(H.armL.sh,"z",0.3,kFast);   _jr(H.armR.sh,"z",-0.3,kFast);
+    _jr(H.armL.el,"x",0.35,kFast);  _jr(H.armR.el,"x",0.35,kFast);
+    _jr(H.armL.hand,"x",0.2,kMed);  _jr(H.armR.hand,"x",0.2,kMed);
     _jr(H.head,"x",0.14-wheelie*0.3,kFast);
     _jr(H.head,"y",lean*0.7,kFast); _jr(H.head,"z",lean*0.5,kFast);
     H.head.position.y=2.0;
     H.hairBack.rotation.x=0.5+Math.sin(t*11)*0.06;
   }else if(sliding){
-    /* low slide: lean back, legs forward, one hand down */
-    heroBody.position.y=lerp(heroBody.position.y,-0.3,kFast);
-    _jr(heroBody,"x",0.84,kFast); _jr(heroBody,"y",0.18,kFast);
-    _jr(H.legL.hip,"x",-1.45,kFast); _jr(H.legR.hip,"x",-1.2,kFast);
-    _jr(H.legL.knee,"x",0.12,kFast); _jr(H.legR.knee,"x",0.42,kFast);
-    _jr(H.legL.shoe,"x",0.5,kFast); _jr(H.legR.shoe,"x",0.5,kFast);
-    _jr(H.armL.sh,"x",1.05,kFast); _jr(H.armL.sh,"z",0.55,kFast);
-    _jr(H.armL.el,"x",-0.15,kFast);
-    _jr(H.armR.sh,"x",-0.5,kFast); _jr(H.armR.sh,"z",-0.7,kFast);
-    _jr(H.armR.el,"x",-0.6,kFast);
-    _jr(H.head,"x",-0.72,kFast); _jr(H.head,"y",0,kFast); _jr(H.head,"z",0,kFast);
+    /* low slide: lean back, legs forward, trailing hand down by side */
+    heroBody.position.y=lerp(heroBody.position.y,-0.32,kFast);
+    _jr(heroBody,"x",0.82,kFast); _jr(heroBody,"y",0.16,kFast);
+    _jr(H.legL.hip,"x",0.68,kFast);  _jr(H.legR.hip,"x",0.5,kFast);
+    _jr(H.legL.hip,"z",-0.06,kMed); _jr(H.legR.hip,"z",0.06,kMed);
+    _jr(H.legL.knee,"x",-0.12,kFast);_jr(H.legR.knee,"x",-0.45,kFast);
+    _jr(H.legL.shoe,"x",-0.45,kFast);_jr(H.legR.shoe,"x",-0.45,kFast);
+    _jr(H.armL.sh,"x",-1.28,kFast);  _jr(H.armL.sh,"z",-0.5,kFast);
+    _jr(H.armL.el,"x",0.18,kFast);
+    _jr(H.armR.sh,"x",0.18,kFast);  _jr(H.armR.sh,"z",0.72,kFast);
+    _jr(H.armR.el,"x",0.65,kFast);
+    _jr(H.head,"x",-0.66,kFast); _jr(H.head,"y",0,kFast); _jr(H.head,"z",0,kFast);
+    H.head.position.y=2.0;
     H.hairBack.rotation.x=0.55;
   }else if(G.jumping){
     heroBody.position.y=0;
     if(G.flipT>0){
       G.flipT-=dt;
-      heroBody.rotation.x=-Math.PI*2*(1-Math.max(G.flipT,0)/0.55);
-      _jr(H.legL.hip,"x",-1.5,kFast); _jr(H.legR.hip,"x",-1.3,kFast);
-      _jr(H.legL.knee,"x",1.9,kFast); _jr(H.legR.knee,"x",1.7,kFast);
-      _jr(H.armL.sh,"x",-1.2,kFast); _jr(H.armR.sh,"x",-1.2,kFast);
-      _jr(H.armL.el,"x",-1.6,kFast); _jr(H.armR.el,"x",-1.6,kFast);
+      heroBody.rotation.x=Math.PI*2*(1-Math.max(G.flipT,0)/0.55);
+      _jr(H.legL.hip,"x",1.5,kFast);  _jr(H.legR.hip,"x",1.3,kFast);
+      _jr(H.legL.knee,"x",-1.9,kFast);_jr(H.legR.knee,"x",-1.7,kFast);
+      _jr(H.armL.sh,"x",1.25,kFast);  _jr(H.armR.sh,"x",1.25,kFast);
+      _jr(H.armL.sh,"z",-0.3,kMed);   _jr(H.armR.sh,"z",0.3,kMed);
+      _jr(H.armL.el,"x",1.6,kFast);   _jr(H.armR.el,"x",1.6,kFast);
     }else if(G.vy>1.5){
-      /* rising: arms up, front knee drive */
-      _jr(heroBody,"x",-0.24,kFast); _jr(heroBody,"y",s*0.1,kFast);
-      _jr(H.legL.hip,"x",-1.05,kFast); _jr(H.legL.knee,"x",1.45,kFast);
-      _jr(H.legR.hip,"x",0.55,kFast); _jr(H.legR.knee,"x",0.65,kFast);
-      _jr(H.armL.sh,"x",-2.65,kFast); _jr(H.armL.sh,"z",0.45,kFast);
-      _jr(H.armR.sh,"x",-0.85,kFast); _jr(H.armR.sh,"z",-0.65,kFast);
-      _jr(H.armL.el,"x",-0.35,kFast); _jr(H.armR.el,"x",-1.0,kFast);
-      _jr(H.head,"x",-0.14,kFast);
+      /* rising: lead knee drives forward/up, opposite arm reaches up */
+      _jr(heroBody,"x",-0.22,kFast); _jr(heroBody,"y",s*0.1,kFast);
+      _jr(H.legL.hip,"x",1.08,kFast); _jr(H.legL.knee,"x",-1.5,kFast);
+      _jr(H.legR.hip,"x",-0.55,kFast);_jr(H.legR.knee,"x",-0.7,kFast);
+      _jr(H.armL.sh,"x",2.55,kFast);  _jr(H.armL.sh,"z",-0.4,kFast);
+      _jr(H.armR.sh,"x",-0.8,kFast);  _jr(H.armR.sh,"z",0.6,kFast);
+      _jr(H.armL.el,"x",0.35,kFast);  _jr(H.armR.el,"x",1.0,kFast);
+      _jr(H.head,"x",0.12,kFast);
     }else{
-      /* falling: arms windmill balance, legs prepare landing */
+      /* falling: arms out for balance, legs reach for landing */
       _jr(heroBody,"x",-0.1,kFast); _jr(heroBody,"y",-s*0.08,kFast);
-      _jr(H.legL.hip,"x",-0.45,kFast); _jr(H.legL.knee,"x",0.55,kFast);
-      _jr(H.legR.hip,"x",-0.3,kFast); _jr(H.legR.knee,"x",0.7,kFast);
-      _jr(H.armL.sh,"x",-1.7+Math.sin(t*13)*0.35,kFast); _jr(H.armL.sh,"z",0.85,kFast);
-      _jr(H.armR.sh,"x",-1.7-Math.sin(t*13)*0.35,kFast); _jr(H.armR.sh,"z",-0.85,kFast);
-      _jr(H.armL.el,"x",-0.5,kFast); _jr(H.armR.el,"x",-0.5,kFast);
-      _jr(H.head,"x",0.1,kFast);
+      _jr(H.legL.hip,"x",0.48,kFast); _jr(H.legL.knee,"x",-0.55,kFast);
+      _jr(H.legR.hip,"x",0.32,kFast); _jr(H.legR.knee,"x",-0.72,kFast);
+      _jr(H.armL.sh,"x",1.55+Math.sin(t*13)*0.3,kFast);  _jr(H.armL.sh,"z",-0.85,kFast);
+      _jr(H.armR.sh,"x",1.55-Math.sin(t*13)*0.3,kFast);  _jr(H.armR.sh,"z",0.85,kFast);
+      _jr(H.armL.el,"x",0.5,kFast);   _jr(H.armR.el,"x",0.5,kFast);
+      _jr(H.head,"x",-0.06,kFast);
     }
-    _jr(H.legL.shoe,"x",0.35,kFast); _jr(H.legR.shoe,"x",0.35,kFast);
+    _jr(H.legL.shoe,"x",-0.3,kFast); _jr(H.legR.shoe,"x",-0.3,kFast);
     _jr(H.head,"y",0,kFast); _jr(H.head,"z",0,kFast);
+    H.head.position.y=2.0;
     H.hairBack.rotation.x=0.48;
   }else{
-    /* RUN cycle: opposite arm/leg swing, torso twist, head bob */
-    var speedK=clamp(G.speed/20,0.55,1.25);
-    heroBody.position.y=Math.abs(c)*0.095*speedK-squash*0.25;
-    _jr(heroBody,"x",-0.13-speedK*0.07,kMed);
-    _jr(heroBody,"y",s*0.15,kFast);
-    _jr(H.legL.hip,"x",s*1.02*speedK,kFast);
-    _jr(H.legR.hip,"x",-s*1.02*speedK,kFast);
-    _jr(H.legL.hip,"z",0.03,kMed); _jr(H.legR.hip,"z",-0.03,kMed);
-    _jr(H.legL.knee,"x",Math.max(0,-c)*1.45+0.1+Math.max(0,s)*0.25,kFast);
-    _jr(H.legR.knee,"x",Math.max(0,c)*1.45+0.1+Math.max(0,-s)*0.25,kFast);
-    _jr(H.legL.shoe,"x",-s*0.45+0.1,kFast);
-    _jr(H.legR.shoe,"x",s*0.45+0.1,kFast);
-    _jr(H.armL.sh,"x",-s*0.95*speedK,kFast);
-    _jr(H.armR.sh,"x",s*0.95*speedK,kFast);
-    _jr(H.armL.sh,"z",0.2,kMed); _jr(H.armR.sh,"z",-0.2,kMed);
-    _jr(H.armL.el,"x",-1.12-Math.max(0,s)*0.4,kFast);
-    _jr(H.armR.el,"x",-1.12-Math.max(0,-s)*0.4,kFast);
-    _jr(H.armL.hand,"x",Math.sin(ph)*0.3,kFast);
-    _jr(H.armR.hand,"x",-Math.sin(ph)*0.3,kFast);
-    _jr(H.head,"x",0.05,kMed);
-    _jr(H.head,"y",-s*0.09,kFast);
-    _jr(H.head,"z",s*0.035,kFast);
-    H.head.position.y=2.0+Math.abs(c)*0.024;
+    /* RUN: contralateral swing, knee folds in swing, elbow folds forward */
+    var speedK=clamp(G.speed/18,0.6,1.22);
+    heroBody.position.y=Math.abs(c)*0.085*speedK-squash*0.25;
+    _jr(heroBody,"x",-0.12-speedK*0.08,kMed);
+    _jr(heroBody,"y",s*0.14,kFast);
+    _jr(H.legL.hip,"x",s*0.98*speedK,kFast);
+    _jr(H.legR.hip,"x",-s*0.98*speedK,kFast);
+    _jr(H.legL.hip,"z",-0.035,kMed); _jr(H.legR.hip,"z",0.035,kMed);
+    _jr(H.legL.knee,"x",-(Math.max(0,c)*1.5+0.12+Math.max(0,s)*0.22),kFast);
+    _jr(H.legR.knee,"x",-(Math.max(0,-c)*1.5+0.12+Math.max(0,-s)*0.22),kFast);
+    _jr(H.legL.shoe,"x",s*0.42-0.05,kFast);
+    _jr(H.legR.shoe,"x",-s*0.42-0.05,kFast);
+    _jr(H.armL.sh,"x",-s*0.92*speedK,kFast);
+    _jr(H.armR.sh,"x",s*0.92*speedK,kFast);
+    _jr(H.armL.sh,"z",-0.19,kMed); _jr(H.armR.sh,"z",0.19,kMed);
+    _jr(H.armL.el,"x",1.05+Math.max(0,-s)*0.42,kFast);
+    _jr(H.armR.el,"x",1.05+Math.max(0,s)*0.42,kFast);
+    _jr(H.armL.hand,"x",0.15+Math.sin(ph)*0.18,kFast);
+    _jr(H.armR.hand,"x",0.15-Math.sin(ph)*0.18,kFast);
+    _jr(H.head,"x",0.13,kMed);
+    _jr(H.head,"y",-s*0.08,kFast);
+    _jr(H.head,"z",s*0.03,kFast);
+    H.head.position.y=1.995+Math.abs(c)*0.02;
     H.hairBack.rotation.x=0.2+Math.sin(ph)*0.08;
   }
 
-  /* punch overlay: wind-up, extension, torso twist, guard hand */
+  /* punch overlay: wind back, then fist extends FORWARD, torso twists */
   if(G.punchT>0&&G.bikeT<=0){
     var pp=1-G.punchT/0.45;
-    var wind=pp<0.25?pp/0.25:0;
-    var ext=pp>=0.25?Math.sin(Math.min((pp-0.25)/0.55,1)*Math.PI):0;
-    H.armR.sh.rotation.x=lerp(H.armR.sh.rotation.x,0.55,wind*0.85);
-    H.armR.sh.rotation.x=lerp(H.armR.sh.rotation.x,-1.62,ext);
-    H.armR.sh.rotation.z=lerp(H.armR.sh.rotation.z,0.1,Math.max(wind,ext));
-    H.armR.el.rotation.x=lerp(H.armR.el.rotation.x,-1.9,wind*0.85);
-    H.armR.el.rotation.x=lerp(H.armR.el.rotation.x,-0.03,ext);
-    H.armL.sh.rotation.x=lerp(H.armL.sh.rotation.x,-0.95,ext*0.8);
-    H.armL.el.rotation.x=lerp(H.armL.el.rotation.x,-1.85,ext*0.8);
-    heroBody.rotation.y=lerp(heroBody.rotation.y,-0.48,ext);
+    var wind=pp<0.22?pp/0.22:0;
+    var ext=pp>=0.22?Math.sin(Math.min((pp-0.22)/0.6,1)*Math.PI):0;
+    H.armR.sh.rotation.x=lerp(H.armR.sh.rotation.x,-0.6,wind*0.85);
+    H.armR.sh.rotation.x=lerp(H.armR.sh.rotation.x,1.58,ext);
+    H.armR.sh.rotation.z=lerp(H.armR.sh.rotation.z,-0.08,Math.max(wind,ext));
+    H.armR.el.rotation.x=lerp(H.armR.el.rotation.x,1.95,wind*0.85);
+    H.armR.el.rotation.x=lerp(H.armR.el.rotation.x,0.04,ext);
+    H.armR.hand.rotation.x=lerp(H.armR.hand.rotation.x,0.05,ext);
+    H.armL.sh.rotation.x=lerp(H.armL.sh.rotation.x,0.95,ext*0.8);
+    H.armL.sh.rotation.z=lerp(H.armL.sh.rotation.z,0.12,ext*0.8);
+    H.armL.el.rotation.x=lerp(H.armL.el.rotation.x,1.9,ext*0.8);
+    heroBody.rotation.y=lerp(heroBody.rotation.y,0.46,ext);
     heroBody.rotation.x=lerp(heroBody.rotation.x,-0.3,ext*0.7);
-    _jr(H.head,"y",0.3,ext);
+    _jr(H.head,"y",-0.28,ext);
   }
+  /* footstep exactly at foot strike (leg max forward: ph = pi/2 + n*pi) */
   if(G.mode==="playing"&&!G.jumping&&G.sliding<=0&&G.bikeT<=0){
-    var stepIdx=Math.floor(ph/Math.PI);
+    var stepIdx=Math.floor((ph-Math.PI/2)/Math.PI);
     if(G._stepIdx!==stepIdx){G._stepIdx=stepIdx;sfx(stepIdx%2?"step":"step2");}
   }
   heroBody.visible=!(G.invuln>0&&Math.floor(t*14)%2===0);
@@ -2081,8 +2172,8 @@ function animateHero(dt,t){
 /* ================= CAMERA / LOOP ================= */
 function placeMenuHero(){
   var wide=window.innerWidth>720;
-  hero.scale.setScalar(wide?1.22:1.16);
-  hero.position.set(wide?3.15:2.05,0,wide?4.4:5.3);
+  hero.scale.setScalar(wide?1.42:1.44);
+  hero.position.set(wide?2.45:1.35,0,wide?3.6:3.9);
   hero.rotation.y=G.menuRot;
   heroBody.position.y=0;heroBody.rotation.set(0,0,0);heroBody.visible=true;
 }
@@ -2204,7 +2295,7 @@ document.querySelectorAll(".outfit").forEach(function(b){
     if(G.girl){$("heroNameMain").textContent="GIRL RUNNER";$("heroNameSub").textContent="GIRL POWER · ORIGINAL GIRL VOICE · BIKE RIDE";}
     else if(G.ratan){$("heroNameMain").textContent="RATAN KARKI";$("heroNameSub").textContent="FINALLY I GOT IT HAI GUYS! · BACKPACK VLOGGER";}
     else{$("heroNameMain").textContent="RAJESH HAMAL";$("heroNameSub").textContent="MAHA NAYAK · LONG HAIR · MEME DIALOGUE PACK";}
-    initAudio();startMusic();sfx("click");heroSalute();
+    initAudio();startMusic();sfx("click");heroSalute();G.menuRot+=Math.PI*2;
     voiceCat("start",true);
   });
 });
