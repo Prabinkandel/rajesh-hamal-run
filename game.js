@@ -82,6 +82,35 @@ var VOICE_LINES=[
  {cat:"jhapcrash",tag:"JHAPALISH",clip:"jhap27",ne:"Thukka! [bleep]",en:"Jhapalish original voice clip",say:"Thukka! ",pitch:0.85,rate:1.05},
  {cat:"jhaparrest",tag:"JHAPALISH",clip:"nepalpolicefull",ne:"Nepal Police!",en:"Nepal Police original sound from 8s (27.9s)",say:"Nepal Police!",pitch:0.85,rate:1.05,subCap:6},
  {cat:"energy",tag:"JHAPALISH",clip:"chinipani1",ne:"Chini pani!",en:"Extreme Energy reaction · original clip",say:"Chini pani!",pitch:0.85,rate:1.05},
+ {cat:"masu",tag:"JHAPALISH",clip:"masulover",ne:"Masu lover!",en:"Jhapalish original voice clip (naya pack)",say:"Masu lover!",pitch:0.85,rate:1.05},
+ {cat:"jhapnear",tag:"JHAPALISH",clip:"jn1",ne:"Keepin it real!",en:"Jhapalish original voice clip (naya pack)",say:"Keepin it real!",pitch:0.85,rate:1.05},
+ {cat:"jhappunch",tag:"JHAPALISH",clip:"jn2",ne:"Thukka!",en:"Jhapalish original voice clip (naya pack)",say:"Thukka!",pitch:0.85,rate:1.05},
+ {cat:"jhappower",tag:"JHAPALISH",clip:"jn3",ne:"Le le vai!",en:"Jhapalish original voice clip (naya pack)",say:"Le le vai!",pitch:0.85,rate:1.05},
+ {cat:"jhapzone",tag:"JHAPALISH",clip:"jn4",ne:"Saale!",en:"Jhapalish original voice clip (naya pack)",say:"Saale!",pitch:0.85,rate:1.05},
+ {cat:"jhapcrash",tag:"JHAPALISH",clip:"jn5",ne:"Ha ha ha!",en:"Jhapalish original voice clip (naya pack)",say:"Ha ha ha!",pitch:0.85,rate:1.05},
+ {cat:"jhapstart",tag:"JHAPALISH",clip:"jn6",ne:"Machhiki!",en:"Jhapalish original voice clip (naya pack)",say:"Machhiki!",pitch:0.85,rate:1.05},
+ {cat:"jhaputh",tag:"JHAPALISH",clip:"jn7",ne:"Keepin it real!",en:"Jhapalish original voice clip (naya pack)",say:"Keepin it real!",pitch:0.85,rate:1.05},
+ {cat:"jhapbas",tag:"JHAPALISH",clip:"jn8",ne:"Thukka!",en:"Jhapalish original voice clip (naya pack)",say:"Thukka!",pitch:0.85,rate:1.05},
+ {cat:"jhapdhalki",tag:"JHAPALISH",clip:"jn9",ne:"Le le vai!",en:"Jhapalish original voice clip (naya pack)",say:"Le le vai!",pitch:0.85,rate:1.05},
+ {cat:"jhapnear",tag:"JHAPALISH",clip:"jn10",ne:"Saale!",en:"Jhapalish original voice clip (naya pack)",say:"Saale!",pitch:0.85,rate:1.05},
+ {cat:"jhappunch",tag:"JHAPALISH",clip:"jn11",ne:"Ha ha ha!",en:"Jhapalish original voice clip (naya pack)",say:"Ha ha ha!",pitch:0.85,rate:1.05},
+ {cat:"jhappower",tag:"JHAPALISH",clip:"jn12",ne:"Machhiki!",en:"Jhapalish original voice clip (naya pack)",say:"Machhiki!",pitch:0.85,rate:1.05},
+ {cat:"jhapzone",tag:"JHAPALISH",clip:"jn13",ne:"Keepin it real!",en:"Jhapalish original voice clip (naya pack)",say:"Keepin it real!",pitch:0.85,rate:1.05},
+ {cat:"jhapcrash",tag:"JHAPALISH",clip:"jn14",ne:"Thukka!",en:"Jhapalish original voice clip (naya pack)",say:"Thukka!",pitch:0.85,rate:1.05},
+ {cat:"jhapstart",tag:"JHAPALISH",clip:"jn15",ne:"Le le vai!",en:"Jhapalish original voice clip (naya pack)",say:"Le le vai!",pitch:0.85,rate:1.05},
+ {cat:"jhaputh",tag:"JHAPALISH",clip:"jn16",ne:"Saale!",en:"Jhapalish original voice clip (naya pack)",say:"Saale!",pitch:0.85,rate:1.05},
+ {cat:"jhapbas",tag:"JHAPALISH",clip:"jn17",ne:"Ha ha ha!",en:"Jhapalish original voice clip (naya pack)",say:"Ha ha ha!",pitch:0.85,rate:1.05},
+ {cat:"jhapdhalki",tag:"JHAPALISH",clip:"jn18",ne:"Machhiki!",en:"Jhapalish original voice clip (naya pack)",say:"Machhiki!",pitch:0.85,rate:1.05},
+ {cat:"jhapnear",tag:"JHAPALISH",clip:"jn19",ne:"Keepin it real!",en:"Jhapalish original voice clip (naya pack)",say:"Keepin it real!",pitch:0.85,rate:1.05},
+ {cat:"jhappunch",tag:"JHAPALISH",clip:"jn20",ne:"Thukka!",en:"Jhapalish original voice clip (naya pack)",say:"Thukka!",pitch:0.85,rate:1.05},
+ {cat:"jhappower",tag:"JHAPALISH",clip:"jn21",ne:"Le le vai!",en:"Jhapalish original voice clip (naya pack)",say:"Le le vai!",pitch:0.85,rate:1.05},
+ {cat:"jhapzone",tag:"JHAPALISH",clip:"jn22",ne:"Saale!",en:"Jhapalish original voice clip (naya pack)",say:"Saale!",pitch:0.85,rate:1.05},
+ {cat:"jhapcrash",tag:"JHAPALISH",clip:"jn23",ne:"Ha ha ha!",en:"Jhapalish original voice clip (naya pack)",say:"Ha ha ha!",pitch:0.85,rate:1.05},
+ {cat:"jhapstart",tag:"JHAPALISH",clip:"jn24",ne:"Machhiki!",en:"Jhapalish original voice clip (naya pack)",say:"Machhiki!",pitch:0.85,rate:1.05},
+ {cat:"momo",tag:"JHAPALISH",clip:"jn25",ne:"Keepin it real!",en:"Jhapalish original voice clip (naya pack)",say:"Keepin it real!",pitch:0.85,rate:1.05},
+ {cat:"momo",tag:"JHAPALISH",clip:"jn26",ne:"Thukka!",en:"Jhapalish original voice clip (naya pack)",say:"Thukka!",pitch:0.85,rate:1.05},
+ {cat:"momo",tag:"JHAPALISH",clip:"jn27",ne:"Le le vai!",en:"Jhapalish original voice clip (naya pack)",say:"Le le vai!",pitch:0.85,rate:1.05},
+ {cat:"momo",tag:"JHAPALISH",clip:"jn28",ne:"Saale!",en:"Jhapalish original voice clip (naya pack)",say:"Saale!",pitch:0.85,rate:1.05},
  {cat:"jhaparrest",tag:"JHAPALISH",clip:"nepalpolice2",ne:"Nepal Police!",en:"Jhapalish Nepal Police original voice",say:"Nepal Police!",pitch:0.85,rate:1.05},
  {cat:"jhaparrest",tag:"JHAPALISH",clip:"jhaparrest",ne:"Malai arrest garxas?!",en:"Jhapalish angry-to-police original voice",say:"Malai arrest garxas?!",pitch:0.85,rate:1.05},
  {cat:"jhaparrest",tag:"JHAPALISH",clip:"jhaparrest3",ne:"Aru lai arrest garna khojxa, malai arrest garxas?!",en:"Jhapalish angry-to-police original voice",say:"Malai arrest garxas?!",pitch:0.85,rate:1.05},
@@ -2142,9 +2171,9 @@ function makeHandcuff(){
 }
 /* fun Nepali food bonus items: momo / chiya / masu / energy drink */
 var FOOD_DEFS=[
-  {emoji:"🥟",name:"Momo",text:"🥟 Momo khau! +75",color:0xffd75e},
+  {emoji:"🥟",kind:"momo",name:"Momo",text:"🥟 Momo khau! +75",color:0xffd75e},
   {emoji:"🍵",name:"Chiya",text:"🍵 Chiya time! +75",color:0xfb923c},
-  {emoji:"🍖",name:"Masu",text:"🍖 Masu lover! +75",color:0xe63946},
+  {emoji:"🍖",kind:"masu",name:"Masu",text:"🍖 Masu lover! +75",color:0xe63946},
   {emoji:"⚡",name:"Extreme Energy",kind:"energy",text:"⚡ EXTREME ENERGY! +75",color:0x2447d6}
 ];
 function makeFood(){
@@ -2247,6 +2276,57 @@ function makeFood(){
     bottle.rotation.z=0.10;
     bottle.rotation.y=1.6;
     g.add(bottle);g.userData.ring=null;g.userData.bottle=bottle;
+  }else if(def.kind==="momo"||def.kind==="masu"){
+    /* afai banayeko halka 3D: momo steamer / roast chicken
+       (Sketchfab model download login bina mildaina, momo 330k tri bhari) */
+    var dish=new THREE.Group();
+    if(def.kind==="momo"){
+      var bamboo=new THREE.MeshStandardMaterial({color:0xc99a5b,roughness:0.75});
+      var bambooD=new THREE.MeshStandardMaterial({color:0xa87c42,roughness:0.8});
+      var basket=new THREE.Mesh(new THREE.CylinderGeometry(0.62,0.55,0.34,24,1,true),bamboo);
+      basket.material.side=THREE.DoubleSide;dish.add(basket);
+      [-0.17,0.02,0.17].forEach(function(y){
+        var band=new THREE.Mesh(new THREE.TorusGeometry(0.615,0.028,8,32),bambooD);
+        band.rotation.x=Math.PI/2;band.position.y=y;dish.add(band);
+      });
+      var base=new THREE.Mesh(new THREE.CylinderGeometry(0.56,0.56,0.05,24),bambooD);
+      base.position.y=-0.16;dish.add(base);
+      var dough=new THREE.MeshStandardMaterial({color:0xfff6e8,roughness:0.45});
+      [[0,0],[0.34,0.1],[-0.34,0.1],[0.18,-0.3],[-0.18,-0.3],[0.05,0.36]].forEach(function(pt){
+        var mo=new THREE.Mesh(new THREE.SphereGeometry(0.19,16,12),dough);
+        mo.scale.set(1,0.78,1);mo.position.set(pt[0],0.2,pt[1]);mo.castShadow=true;dish.add(mo);
+        var pleat=new THREE.Mesh(new THREE.ConeGeometry(0.09,0.12,10),dough);
+        pleat.position.set(pt[0],0.36,pt[1]);dish.add(pleat);
+      });
+      var lid=new THREE.Mesh(new THREE.ConeGeometry(0.6,0.28,24,1,true),bamboo);
+      lid.material=bamboo;lid.position.set(0.72,0.28,-0.25);lid.rotation.z=0.9;dish.add(lid);
+    }else{
+      var plate=new THREE.Mesh(new THREE.CylinderGeometry(0.72,0.5,0.09,28),
+        new THREE.MeshStandardMaterial({color:0xf4f6f8,roughness:0.25,metalness:0.15}));
+      plate.position.y=-0.34;dish.add(plate);
+      var skin=new THREE.MeshStandardMaterial({color:0xb35c1e,roughness:0.32,metalness:0.05,emissive:0x5a2a08,emissiveIntensity:0.25});
+      var skinD=new THREE.MeshStandardMaterial({color:0x8f4515,roughness:0.38});
+      var body=new THREE.Mesh(new THREE.SphereGeometry(0.52,24,18),skin);
+      body.scale.set(1.15,0.88,0.92);body.position.y=0.05;body.castShadow=true;dish.add(body);
+      [-1,1].forEach(function(sd){
+        var leg=new THREE.Mesh(new THREE.SphereGeometry(0.26,16,12),skinD);
+        leg.scale.set(1,0.85,1.25);leg.position.set(sd*0.42,-0.08,0.34);leg.rotation.y=sd*0.5;dish.add(leg);
+        var bone=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,0.34,10),
+          new THREE.MeshStandardMaterial({color:0xfff8ec,roughness:0.4}));
+        bone.position.set(sd*0.55,0.12,0.62);bone.rotation.x=1.0;bone.rotation.z=sd*0.35;dish.add(bone);
+        var knob=new THREE.Mesh(new THREE.SphereGeometry(0.085,12,10),bone.material);
+        knob.position.set(sd*0.61,0.27,0.74);dish.add(knob);
+        var wing=new THREE.Mesh(new THREE.SphereGeometry(0.24,14,10),skinD);
+        wing.scale.set(0.45,0.8,1.15);wing.position.set(sd*0.58,0.12,-0.08);wing.rotation.z=sd*0.4;dish.add(wing);
+      });
+      var garnish=new THREE.Mesh(new THREE.TorusGeometry(0.6,0.045,8,36),
+        new THREE.MeshStandardMaterial({color:0x37c978,roughness:0.6}));
+      garnish.rotation.x=Math.PI/2;garnish.position.y=-0.27;dish.add(garnish);
+    }
+    dish.rotation.y=0.4;dish.scale.setScalar(1.35);g.add(dish);g.userData.bottle=dish;
+    var ring2=new THREE.Mesh(new THREE.TorusGeometry(0.78,0.035,10,44),
+      new THREE.MeshStandardMaterial({color:def.color,emissive:def.color,emissiveIntensity:1.0,roughness:0.3}));
+    ring2.rotation.x=Math.PI/2.4;g.add(ring2);g.userData.ring=ring2;
   }else{
     var tex=canvasTex(160,160,function(c,w,h){
       c.font="118px sans-serif";c.textAlign="center";c.textBaseline="middle";
@@ -3258,10 +3338,11 @@ function updatePlay(dt){
       fel.classList.remove("show");void fel.offsetWidth;fel.classList.add("show");
       clearTimeout(coinPopTimer);
       coinPopTimer=setTimeout(function(){fel.classList.remove("show");},900);
-      if(fdef.kind==="energy"&&G.jhap){
-        var epool=VOICE_LINES.filter(function(l){return l.cat==="energy"&&VOICE_CLIPS[l.clip];});
-        if(epool.length){actionVoiceAt=performance.now();var eline=pickLine(epool,"energy-chinipani");stopClip(120);setTimeout(function(){if(G.mode==="playing")speak(eline,3);},150);}
-        else showSubtitle({ne:"Chini pani!",en:"Extreme Energy bonus +75 points!"});
+      if((fdef.kind==="energy"||fdef.kind==="masu"||fdef.kind==="momo")&&G.jhap){
+        var fcat=fdef.kind==="energy"?"energy":fdef.kind;
+        var epool=VOICE_LINES.filter(function(l){return l.cat===fcat&&VOICE_CLIPS[l.clip];});
+        if(epool.length){actionVoiceAt=performance.now();var eline=pickLine(epool,"food-"+fcat);stopClip(120);setTimeout(function(){if(G.mode==="playing")speak(eline,3);},150);}
+        else showSubtitle({ne:fdef.text,en:fdef.name+" bonus +75 points!"});
       }else{showSubtitle({ne:fdef.text+" Bonus!",en:fdef.name+" bonus +75 points!"});actionVoice("coin",0.8);}
       scene.remove(food);foodsArr.splice(fd,1);continue;
     }
@@ -4015,7 +4096,7 @@ requestAnimationFrame(loop);
 setTimeout(function(){tryHomeSound();},60);
 
 /* lazy audio chunks: menu paints first, audio loads after */
-;(function(){var V="20261221chininohaas",loaded={};
+;(function(){var V="20261222soundpack2",loaded={};
 function load(n,cb){if(loaded[n]){if(cb)cb();return;}loaded[n]=1;var s=document.createElement("script");s.src=n+"?v="+V;s.async=true;s.onload=function(){if(cb)cb();};s.onerror=function(){loaded[n]=0;};document.head.appendChild(s);}
 window.__loadAudioCore=function(){load("audio-core.js");window.__loadAudioSongs();};
 window.__loadAudioSongs=function(){load("audio-songs.js",function(){try{if(songWanted&&!songAudio)playNextSong();}catch(e){}});};
