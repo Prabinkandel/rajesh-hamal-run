@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="jhap-version" content="2026-12-21-home-first">
+<meta name="jhap-version" content="2026-12-21-sound-match-home-idle">
 <link rel="icon" href="data:,">
 <title>Jhapalish Run — Keepin It Real</title>
 <meta name="description" content="Jhapalish Run — Jhapalish sanga Kathmandu ko sadak ma daud! Original voice pack, police jail, bike, jetpack. Keepin it real!">
@@ -753,9 +753,11 @@ var soundOn=true, subTimer=null;
 try{soundOn=localStorage.getItem("jhap_sound")!=="off";}catch(e){}
 var audioHidden=false, audioUnlocked=false, audioResumeClip=false, audioResumeEngine=false;
 function audioAllowed(){return soundOn&&!audioHidden&&!document.hidden;}
+var MOOD_BY_CAT={jhapcrash:["😤","Frustrated"],jhaparrest:["😡","Angry"],jhappunch:["😡","Angry"],jhapnear:["😏","Jiskako"],jhappower:["😄","Maskeko"],jhapzone:["😂","Haso"],jhapstart:["🔥","Angry intro"],jhapintro:["🔥","Intro"],jhapgreet:["👋","Greeting"],jhaputh:["⬆️","Uth"],jhapbas:["⬇️","Bas"],jhapdhalki:["↔️","Dhalki"]};
 function showSubtitle(line,durSec){
-  $("subText").textContent="\u201c"+line.ne+"\u201d";
-  $("subSub").textContent=line.en;
+  var mood=MOOD_BY_CAT[line.cat];
+  $("subText").textContent="\u201c"+(mood?mood[0]+" ":"")+line.ne+"\u201d";
+  $("subSub").textContent=(mood?mood[1]+" · ":"")+line.en;
   $("subtitle").classList.add("show");
   clearTimeout(subTimer);
   var ms=durSec?Math.max(2800,durSec*1000+1100):4200;
@@ -979,7 +981,7 @@ function tone(freq,dur,type,vol,slideTo,delay){
   var o=AC.createOscillator(),g=AC.createGain();
   o.type=type||"sine";o.frequency.setValueAtTime(freq,t);
   if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
-  g.gain.setValueAtTime(vol||0.15,t);
+  g.gain.setValueAtTime((vol||0.15)*(dialoguePlaying()?0.32:1),t);
   g.gain.exponentialRampToValueAtTime(0.001,t+dur);
   o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur+0.02);
 }
@@ -998,6 +1000,7 @@ function sfx(name){
   else if(name==="step"){tone(95,0.07,"sine",0.05,55);}
   else if(name==="step2"){tone(82,0.07,"sine",0.045,48);}
   else if(name==="land"){tone(120,0.14,"sine",0.13,50);tone(70,0.16,"triangle",0.1,40,0.02);}
+  else if(name==="love"){tone(659,0.42,"sine",0.16,null,0);tone(784,0.42,"sine",0.16,null,0.18);tone(988,0.42,"sine",0.16,null,0.36);tone(1319,0.46,"sine",0.17,null,0.54);}
   else if(name==="combo"){tone(784,0.1,"square",0.07);tone(988,0.1,"square",0.07,null,0.08);tone(1319,0.18,"square",0.08,null,0.16);}
   else if(name==="break"){tone(220,0.2,"sawtooth",0.14,60);tone(140,0.28,"square",0.12,45,0.03);}
   else if(name==="pause"){tone(520,0.12,"triangle",0.09,380);}
@@ -1050,15 +1053,15 @@ function nextSongName(){
 }
 function songTargetVolume(){
   if(!audioAllowed()||(window.G&&G.mode==="paused"))return 0;
-  return dialoguePlaying()?0.045:0.16;
+  return dialoguePlaying()?0.012:0.14;
 }
 function songVolumeTick(){
   songTimer=null;
   if(!songAudio||!songWanted)return;
   if(!audioAllowed()||(window.G&&G.mode==="paused")){try{songAudio.pause();}catch(e){}return;}
   var target=songTargetVolume();
-  try{songAudio.volume+=(target-songAudio.volume)*0.35;}catch(e){}
-  songTimer=setTimeout(songVolumeTick,240);
+  try{songAudio.volume+=(target-songAudio.volume)*0.55;}catch(e){}
+  songTimer=setTimeout(songVolumeTick,120);
 }
 function playNextSong(){
   if(!songWanted||!audioAllowed())return;
@@ -2516,7 +2519,8 @@ function coinCollectFx(){
   var now=performance.now();
   if(coinStreak%5===0||now-coinVoiceAt>3400){
     coinVoiceAt=now;
-    actionVoiceAt=0; actionVoice("coin",1);
+    actionVoiceAt=0; var vline=actionVoice("coin",1);
+    if(vline&&vline.ne){el.textContent=vline.ne+" 🪙 ×"+coinStreak;el.classList.remove("show");void el.offsetWidth;el.classList.add("show");}
   }
 }
 
@@ -2560,13 +2564,13 @@ function actionVoice(event,chance){
   var cats;
   if(G.girl)cats=["girlstart","girlnear"];
   else if(G.ratan)cats=["ratanstart","ratannear"];
-  else if(G.jhap)cats=(event==="run")?["jhapcrash","jhappunch","jhapnear"]:
-    ["jhapnear","jhappunch","jhapcrash","jhapstart","jhappower","jhapzone"];
+  else if(G.jhap)cats=["jhapcrash","jhappunch","jhapnear","jhappower","jhapzone","jhapstart"];
   else cats=["nearmiss","start","power","zone","punch"];
   var pool=charPool(cats);
   if(!pool.length)return;
   actionVoiceAt=now;
-  speak(pickLine(pool,"act-"+(G.girl?"girl":G.ratan?"ratan":G.jhap?"jhap":"raj")),1);
+  var chosen=pickLine(pool,"act-"+(G.girl?"girl":G.ratan?"ratan":G.jhap?"jhap":"raj"));
+  speak(chosen,1);return chosen;
 }
 function voiceCat(cat,force){
   if(!force&&G.voiceCd>0)return;
@@ -2813,14 +2817,9 @@ function exitFullscreen(){
 }
 function startRun(){
   if(G.mode!=="menu"&&G.mode!=="over")return;
-  unlockAudio();startMusic(true);sfx("click");
-  setTimeout(function(){
-    var ip=VOICE_LINES.filter(function(l){return l.cat==="jhapintro"||l.cat==="jhapstart";});
-    if(ip.length)prewarmClip(ip[Math.floor(Math.random()*ip.length)].clip);
-  },600);
-  stopClip(120);stopSfxClips();actionVoiceAt=performance.now()+2600;
+  /* countdown first: heavy audio/fullscreen work deferred off the click */
+  stopClip(60);actionVoiceAt=performance.now()+2600;
   endJailScene(false);
-  goFullscreen();
   clearEntities();
   G.lane=1;G.x=0;G.y=0;G.vy=0;G.jumping=false;G.sliding=0;
   G.speed=DIFFS[G.diff].speed;G.distance=0;G.score=0;G.coins=0;G.nearMiss=0;
@@ -2840,6 +2839,12 @@ function startRun(){
   G.mode="countdown";G.countT=0;G.countStep=0;
   $("count").style.display="grid";$("countNum").textContent="3";sfx("count");
   updateHUD();
+  requestAnimationFrame(function(){setTimeout(function(){
+    unlockAudio();startMusic(true);
+    var ip=VOICE_LINES.filter(function(l){return l.cat==="jhapintro"||l.cat==="jhapstart";});
+    if(ip.length)prewarmClip(ip[Math.floor(Math.random()*ip.length)].clip);
+  },30);});
+  setTimeout(goFullscreen,450);
 }
 function toMenu(){
   exitFullscreen();endJailScene(false);
@@ -3157,19 +3162,20 @@ function updatePlay(dt){
       G.invuln=Math.max(G.invuln,2.6);
       npc.userData.heart.material.opacity=1;
       G.score+=100*G.combo;
-      sfx("combo");
-      showSubtitle({ne:"💖 Bhetiyo! Hello! Bonus +100",en:"You stopped to meet her — bonus points!"});
+      sfx("love");
       var gpool2=VOICE_LINES.filter(function(l){return l.cat==="girlstart"||l.cat==="girlnear";});
-      if(gpool2.length)speak(pickLine(gpool2,"npc-girl"),1);
+      if(gpool2.length){var gl=pickLine(gpool2,"npc-girl");speak({cat:gl.cat,clip:gl.clip,ne:"💖 "+gl.ne+" · Bonus +100",en:"Love meet · "+gl.en},2);}
+      else showSubtitle({ne:"💖 Bhetiyo! Hello! Bonus +100",en:"You stopped to meet her — bonus points!"});
       burst(npc.position.x,2.1,npc.position.z,0xff6b9d,22,2.4);
       burst(G.x,2.0,0,0xffd75e,14,2.0);
     }else if(!npc.userData.greeted&&npc.position.z>-0.8&&npc.position.z<2){
       npc.userData.greeted=true;
       npc.userData.heart.material.opacity=1;
       G.score+=50*G.combo;
-      showSubtitle({ne:"👋 Hello! 💖 Bonus +50 · Chheu lane ma gaye bhetna milchha!",en:"Go to her side lane to stop and meet her!"});
+      sfx("love");
       var gpool=VOICE_LINES.filter(function(l){return l.cat==="girlstart"||l.cat==="girlnear";});
-      if(gpool.length&&!dialoguePlaying())speak(pickLine(gpool,"npc-girl"),1);
+      if(gpool.length&&!dialoguePlaying()){var gl2=pickLine(gpool,"npc-girl");speak({cat:gl2.cat,clip:gl2.clip,ne:"💖 "+gl2.ne+" · Bonus +50",en:"Love meet · "+gl2.en},2);}
+      else showSubtitle({ne:"👋 Hello! 💖 Bonus +50 · Chheu lane ma gaye bhetna milchha!",en:"Go to her side lane to stop and meet her!"});
       burst(npc.position.x,2.1,npc.position.z,0xff6b9d,16,2.2);
     }
     if(!meeting&&npc.userData.heart.material.opacity>0){
@@ -3368,37 +3374,36 @@ function animateHero(dt,t){
   if(G.saluteT>0)G.saluteT-=dt;
   var salute=(G.saluteT>0||(G.mode==="menu"&&(t%5.2)<1.25))&&!running;
 
-  /* ---- MENU: walking in place, contralateral arm/leg swing ---- */
+  /* ---- MENU: confident idle facing camera (no backward walking) ---- */
   if(G.mode==="menu"){
     G.walkPhase+=dt*1.1;
-    var wp=G.walkPhase, ws=Math.sin(wp)*0.14, wc=Math.cos(wp);
-    heroBody.position.y=Math.abs(wc)*0.022;
+    var sway=Math.sin(t*1.7)*0.035, bounce=Math.abs(Math.sin(t*2.2))*0.018;
+    heroBody.position.y=bounce;
     heroBody.scale.y=1; heroBody.scale.x=1;
-    _jr(heroBody,"x",-0.04,kMed);
-    _jr(heroBody,"y",ws*0.08,kMed);
-    _jr(heroBody,"z",ws*0.025,kMed);
-    _jr(H.legL.hip,"x",ws*0.36,kFast);  _jr(H.legR.hip,"x",-ws*0.36,kFast);
-    _jr(H.legL.hip,"z",-0.03,kMed);     _jr(H.legR.hip,"z",0.03,kMed);
-    _jr(H.legL.knee,"x",-(Math.max(0,wc)*0.62+0.04),kFast);
-    _jr(H.legR.knee,"x",-(Math.max(0,-wc)*0.62+0.04),kFast);
-    _jr(H.legL.shoe,"x",ws*0.32,kFast); _jr(H.legR.shoe,"x",-ws*0.32,kFast);
-    _jr(H.armL.sh,"x",-ws*0.44,kFast);  _jr(H.armL.sh,"z",-0.17,kMed);
-    _jr(H.armL.el,"x",0.5+Math.max(0,-ws)*0.3,kFast);
-    _jr(H.armL.hand,"x",0.1,kMed);
+    _jr(heroBody,"x",-0.02,kMed);
+    _jr(heroBody,"y",sway,kMed);
+    _jr(heroBody,"z",sway*0.35,kMed);
+    _jr(H.legL.hip,"x",0.07,kFast);  _jr(H.legR.hip,"x",-0.05,kFast);
+    _jr(H.legL.hip,"z",-0.07,kMed);  _jr(H.legR.hip,"z",0.07,kMed);
+    _jr(H.legL.knee,"x",-0.1,kFast); _jr(H.legR.knee,"x",-0.08,kFast);
+    _jr(H.legL.shoe,"x",0.02,kFast); _jr(H.legR.shoe,"x",-0.02,kFast);
+    _jr(H.armL.sh,"x",Math.sin(t*1.7)*0.08,kFast); _jr(H.armL.sh,"z",-0.24,kMed);
+    _jr(H.armL.el,"x",0.42,kFast);
+    _jr(H.armL.hand,"x",0.08,kMed);
     if(salute){
-      _jr(H.armR.sh,"z",2.45,kMed); _jr(H.armR.sh,"x",0.15,kMed);
-      _jr(H.armR.el,"x",0.35+Math.sin(t*9)*0.22,kFast);
-      _jr(H.head,"z",0.08,kMed); _jr(H.head,"y",0.12,kMed);
+      _jr(H.armR.sh,"z",2.35,kMed); _jr(H.armR.sh,"x",0.12,kMed);
+      _jr(H.armR.el,"x",0.3+Math.sin(t*8)*0.18,kFast);
+      _jr(H.head,"z",0.05,kMed); _jr(H.head,"y",0.04,kMed);
     }else{
-      _jr(H.armR.sh,"x",ws*0.44,kFast); _jr(H.armR.sh,"z",0.17,kMed);
-      _jr(H.armR.el,"x",0.5+Math.max(0,ws)*0.3,kFast);
-      _jr(H.head,"z",Math.sin(t*0.5)*0.035,kSlow);
-      _jr(H.head,"y",Math.sin(t*0.42)*0.1,kSlow);
+      _jr(H.armR.sh,"x",-Math.sin(t*1.7)*0.08,kFast); _jr(H.armR.sh,"z",0.24,kMed);
+      _jr(H.armR.el,"x",0.42,kFast);
+      _jr(H.head,"z",Math.sin(t*0.6)*0.025,kSlow);
+      _jr(H.head,"y",Math.sin(t*0.5)*0.06,kSlow);
     }
-    _jr(H.armR.hand,"x",0.1,kMed);
-    _jr(H.head,"x",0.03,kMed);
-    H.head.position.y=1.995+Math.abs(wc)*0.01;
-    H.hairBack.rotation.x=Math.sin(t*1.3)*0.04+0.08;
+    _jr(H.armR.hand,"x",0.08,kMed);
+    _jr(H.head,"x",0.02,kMed);
+    H.head.position.y=1.995+bounce*0.35;
+    H.hairBack.rotation.x=Math.sin(t*1.3)*0.03+0.05;
     rideBike.visible=false;
     return;
   }
@@ -3820,8 +3825,8 @@ $("missionBtn").addEventListener("click",function(){renderMissions();openPanel("
 $("helpBtn").addEventListener("click",function(){openPanel("helpPanel");});
 $("howBtn").addEventListener("click",function(){openPanel("helpPanel");});
 $("aboutBtn").addEventListener("click",function(){openPanel("aboutPanel");});
-$("startBtn").addEventListener("click",startRun);
-$("againBtn").addEventListener("click",startRun);
+$("startBtn").addEventListener("pointerdown",function(e){e.preventDefault();startRun();});
+$("againBtn").addEventListener("pointerdown",function(e){e.preventDefault();startRun();});
 $("jailSkip").addEventListener("click",function(){sfx("click");endJailScene(true);});
 var greetPlayed=false;
 document.addEventListener("pointerdown",function(){
@@ -3864,7 +3869,7 @@ document.querySelectorAll(".outfit").forEach(function(b){
     else if(G.ratan){$("heroNameMain").textContent="RATAN KARKI";$("heroNameSub").textContent="FINALLY I GOT IT HAI GUYS! · BACKPACK VLOGGER";}
     else if(G.jhap){$("heroNameMain").textContent="JHAPALISH";$("heroNameSub").textContent="KEEPIN IT REAL · LE LE VAI · JHAPA RAPPER";}
     else{$("heroNameMain").textContent="RAJESH HAMAL";$("heroNameSub").textContent="MAHA NAYAK · LONG HAIR · MEME DIALOGUE PACK";}
-    initAudio();startMusic();sfx("click");heroSalute();G.menuRot+=Math.PI*2;
+    initAudio();startMusic();sfx("click");heroSalute();G.menuRot=Math.PI-0.12;
     voiceCat("start",true);
   });
 });
@@ -3933,7 +3938,7 @@ sceneEl.addEventListener("pointermove",function(e){
   if(!ptr)return;
   var dx=e.clientX-ptr.x, dy=e.clientY-ptr.y;
   if(G.mode==="menu"&&Math.abs(dx)>4){
-    G.menuRot+=dx*0.012;ptr.x=e.clientX;ptr.moved=true;
+    G.menuRot=clamp(G.menuRot+dx*0.008,Math.PI-0.72,Math.PI+0.48);ptr.x=e.clientX;ptr.moved=true;
   }
   if(G.mode==="playing"&&!ptr.moved&&(Math.abs(dx)>34||Math.abs(dy)>34)){
     ptr.moved=true;
