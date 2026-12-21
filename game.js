@@ -79,6 +79,8 @@ var VOICE_LINES=[
  {cat:"jhapnear",tag:"JHAPALISH",clip:"jhap25",ne:"Keepin it real, vai!",en:"Jhapalish original voice clip",say:"Keepin it real, vai!",pitch:0.85,rate:1.05},
  {cat:"jhappunch",tag:"JHAPALISH",clip:"jhap26",ne:"Thukka!",en:"Jhapalish original voice clip",say:"Thukka!",pitch:0.85,rate:1.05},
  {cat:"jhapcrash",tag:"JHAPALISH",clip:"jhap27",ne:"Thukka! [bleep]",en:"Jhapalish original voice clip",say:"Thukka! ",pitch:0.85,rate:1.05},
+ {cat:"jhaparrest",tag:"JHAPALISH",clip:"nepalpolice1",ne:"Nepal Police!",en:"Jhapalish Nepal Police original voice",say:"Nepal Police!",pitch:0.85,rate:1.05},
+ {cat:"jhaparrest",tag:"JHAPALISH",clip:"nepalpolice2",ne:"Nepal Police!",en:"Jhapalish Nepal Police original voice",say:"Nepal Police!",pitch:0.85,rate:1.05},
  {cat:"jhaparrest",tag:"JHAPALISH",clip:"jhaparrest",ne:"Malai arrest garxas?!",en:"Jhapalish angry-to-police original voice",say:"Malai arrest garxas?!",pitch:0.85,rate:1.05},
  {cat:"jhaparrest",tag:"JHAPALISH",clip:"jhaparrest3",ne:"Aru lai arrest garna khojxa, malai arrest garxas?!",en:"Jhapalish angry-to-police original voice",say:"Malai arrest garxas?!",pitch:0.85,rate:1.05},
  {cat:"jhaparrest",tag:"JHAPALISH",clip:"jhapjaillong1",ne:"Malai arrest garxas?! Aru lai arrest garna khojxa, malai arrest garxas?!",en:"Jhapalish long angry-to-police original voice",say:"Malai arrest garxas?!",pitch:0.85,rate:1.05},
@@ -1423,6 +1425,7 @@ H.jhapExtras=new THREE.Group();H.jhapExtras.visible=false;heroBody.add(H.jhapExt
 
 function applyGirl(isGirl,isRatan,isJhap){
   G.girl=!!isGirl; G.ratan=!!isRatan; G.jhap=!!isJhap;
+  if(window._blenderHero){H.girlExtras.visible=false;H.ratanExtras.visible=false;if(H.jhapExtras)H.jhapExtras.visible=false;if(H.jhapMic)H.jhapMic.visible=false;return;}
   H.girlExtras.visible=!!isGirl;
   H.ratanExtras.visible=!!isRatan;
   if(H.jhapExtras)H.jhapExtras.visible=!!isJhap;
@@ -1453,6 +1456,118 @@ function applyGirl(isGirl,isRatan,isJhap){
   H.lips.forEach(function(m,i){m.scale.set(isGirl?1.5:(i?1.2:1.35),isGirl?0.58:(i?0.48:0.4),0.62);});
   H.noseParts.forEach(function(m){m.scale.setScalar(isGirl?0.85:1);});
 }
+/* ================= BLENDER JHAPALISH MODEL =================
+   Lazy-loads jhapalish.glb (Blender build). Parts are reparented onto
+   pivots that mirror the procedural hero joints, so the existing
+   animateHero() poses drive the Blender model (run/walk/jump/slide/
+   punch/menu wave/jail). If the load fails, the old hero stays. */
+window._blenderHero=null;
+(function loadBlenderHero(){
+  if(!THREE.GLTFLoader)return;
+  function start(){
+    try{
+      var ms=document.createElement("script");ms.src="jhapalish-model.js?v=20261221b1";ms.async=true;
+      ms.onload=function(){
+       try{
+        var bin=atob(window._jhapGlbB64),bytes=new Uint8Array(bin.length);
+        for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+        var url=URL.createObjectURL(new Blob([bytes],{type:"model/gltf-binary"}));
+        new THREE.GLTFLoader().load(url,function(gltf){
+        try{
+          var S=1.16;
+          /* attach() bakes current world scale in: build at identity
+             (menu hero is scaled 1.8x) then restore menu transform */
+          var sv={hp:hero.position.clone(),hs:hero.scale.x,hr:hero.rotation.y,
+                  bp:heroBody.position.clone(),br:heroBody.rotation.clone(),bs:heroBody.scale.clone()};
+          hero.position.set(0,0,0);hero.scale.setScalar(1);hero.rotation.y=0;
+          heroBody.position.set(0,0,0);heroBody.rotation.set(0,0,0);heroBody.scale.set(1,1,1);
+          var oldKids=heroBody.children.slice();
+          var tmp=new THREE.Group();
+          tmp.rotation.y=Math.PI; /* glTF front +z -> hero faces -z */
+          tmp.scale.setScalar(S);
+          tmp.add(gltf.scene);
+          heroBody.add(tmp);
+          heroBody.updateMatrixWorld(true);
+          var parts={};
+          gltf.scene.traverse(function(o){if(o.isMesh){parts[o.name]=o;o.castShadow=true;if(o.name==="CapLogoText2"||o.name==="CapLogoText"||o.name==="Tattoo")o.visible=false;}});
+          function pivot(x,y,z,parent){
+            var p=new THREE.Group();p.position.set(x,y,z);
+            (parent||heroBody).add(p);return p;
+          }
+          /* pivot coords: blender (x,y,z) -> hero (-x*S, z*S, y*S).
+             Blender L lands on hero +x side = hero R, and vice versa. */
+          var B={};
+          B.head=pivot(0,1.52*S,0);
+          ["L","R"].forEach(function(bs){
+            var hs=bs==="L"?"R":"L", sx=bs==="L"?1:-1;
+            B["arm"+hs]={
+              sh:pivot(sx*0.225*S,1.40*S,0),
+              el:null,hand:null};
+            B["arm"+hs].el=pivot(sx*0.285*S,1.12*S,-0.01*S);
+            B["arm"+hs].hand=pivot(sx*0.265*S,0.90*S,-0.075*S);
+            B["leg"+hs]={
+              hip:pivot(sx*0.095*S,0.92*S,0),
+              knee:null,shoe:null};
+            B["leg"+hs].knee=pivot(sx*0.105*S,0.52*S,0.005*S);
+            B["leg"+hs].shoe=pivot(sx*0.11*S,0.13*S,0.01*S);
+          });
+          heroBody.updateMatrixWorld(true);
+          function put(name,parent){var m=parts[name];if(m&&parent)parent.attach(m);}
+          /* torso parts ride heroBody directly */
+          ["Hips","TeeTorso","Chest","TeeText","JacketBack","JacketPanelL","JacketPanelR",
+           "LapelL","LapelR","ShoulderL","ShoulderR","Collar"].forEach(function(n){put(n,heroBody);});
+          /* head parts */
+          Object.keys(parts).forEach(function(n){
+            if(/^(Neck|Head|Jaw|Ear|Cheek|Nose|Beard|ChinSkin|Mustache|MouthDark|Teeth|Brow|Lens|Frame|Temple|Bridge|Tattoo|Cap)/.test(n))put(n,B.head);
+          });
+          ["L","R"].forEach(function(bs){
+            var hs=bs==="L"?"R":"L";
+            put("UpperArm"+bs,B["arm"+hs].sh);
+            put("Forearm"+bs,B["arm"+hs].el);
+            put("Hand"+bs,B["arm"+hs].hand);
+            for(var i=0;i<4;i++)put("Finger"+bs+i,B["arm"+hs].hand);
+            put("Thigh"+bs,B["leg"+hs].hip);
+            put("Shin"+bs,B["leg"+hs].knee);
+            put("Shoe"+bs,B["leg"+hs].shoe);
+            put("Sole"+bs,B["leg"+hs].shoe);
+            put("ShoeStripe"+bs,B["leg"+hs].shoe);
+          });
+          /* nest pivots: hand<el<sh, shoe<knee<hip (attach keeps world pose) */
+          ["L","R"].forEach(function(hs){
+            B["arm"+hs].el.attach(B["arm"+hs].hand);
+            B["arm"+hs].sh.attach(B["arm"+hs].el);
+            B["leg"+hs].knee.attach(B["leg"+hs].shoe);
+            B["leg"+hs].hip.attach(B["leg"+hs].knee);
+          });
+          heroBody.remove(tmp);
+          /* hide procedural hero (kept as fallback data for poses) */
+          oldKids.forEach(function(c){c.visible=false;});
+          hero.position.copy(sv.hp);hero.scale.setScalar(sv.hs);hero.rotation.y=sv.hr;
+          heroBody.position.copy(sv.bp);heroBody.rotation.copy(sv.br);heroBody.scale.copy(sv.bs);
+          window._blenderHero=B;
+        }catch(e){/* keep old hero */}
+        },undefined,function(){/* load fail: old hero stays */});
+       }catch(e){}
+      };
+      document.head.appendChild(ms);
+    }catch(e){}
+  }
+  if(window.requestIdleCallback)requestIdleCallback(start,{timeout:2500});
+  else setTimeout(start,600);
+})();
+function syncBlenderHero(){
+  var B=window._blenderHero;if(!B)return;
+  B.head.rotation.copy(H.head.rotation);
+  ["L","R"].forEach(function(s){
+    B["arm"+s].sh.rotation.copy(H["arm"+s].sh.rotation);
+    B["arm"+s].el.rotation.copy(H["arm"+s].el.rotation);
+    B["arm"+s].hand.rotation.copy(H["arm"+s].hand.rotation);
+    B["leg"+s].hip.rotation.copy(H["leg"+s].hip.rotation);
+    B["leg"+s].knee.rotation.copy(H["leg"+s].knee.rotation);
+    B["leg"+s].shoe.rotation.copy(H["leg"+s].shoe.rotation);
+  });
+}
+
 /* ================= OBSTACLES / COINS / POWER-UPS ================= */
 var stripeTex=canvasTex(256,64,function(g,w,h){
   g.fillStyle="#f7c948";g.fillRect(0,0,w,h);
@@ -1903,7 +2018,7 @@ function startJailScene(){
   policeL.rotation.y=Math.PI;policeR.rotation.y=Math.PI;
   $("jailSkip").style.display="block";
   try{if(window.__loadAudioCore)window.__loadAudioCore();}catch(e){}
-  prewarmClip("jhaparrest");prewarmClip("jhaparrest3");
+  prewarmClip("nepalpolice1");prewarmClip("jhaparrest");prewarmClip("jhaparrest3");
   sfx("siren");
 }
 function endJailScene(showPanel){
@@ -3543,6 +3658,7 @@ function loop(now){
       for(var msi=0;msi<segments.length;msi++)segments[msi].visible=segments[msi].position.z>-(GFX.segView||98);
     }
     animateHero(dt,t);
+    syncBlenderHero();
     updateParticles(dt);
     if(window._skyMat)window._skyMat.color.lerp(G.skyTint,dt*0.7);
     scene.fog.color.lerp(G.fogTarget,dt*0.7);
@@ -3781,7 +3897,7 @@ updateHUD();
 requestAnimationFrame(loop);
 
 /* lazy audio chunks: menu paints first, audio loads after */
-;(function(){var V="20261221thuk2",loaded={};
+;(function(){var V="20261221blend1",loaded={};
 function load(n,cb){if(loaded[n]){if(cb)cb();return;}loaded[n]=1;var s=document.createElement("script");s.src=n+"?v="+V;s.async=true;s.onload=function(){if(cb)cb();};s.onerror=function(){loaded[n]=0;};document.head.appendChild(s);}
 window.__loadAudioCore=function(){load("audio-core.js");load("audio-songs.js",function(){try{if(songWanted&&!songAudio)playNextSong();}catch(e){}});};
 window.__loadAudioRest=function(){load("audio-rest.js");};
