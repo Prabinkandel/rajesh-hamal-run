@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="dark">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta name="jhap-version" content="2026-12-21-home-first">
 <link rel="icon" href="data:,">
 <title>Jhapalish Run — Keepin It Real</title>
 <meta name="description" content="Jhapalish Run — Jhapalish sanga Kathmandu ko sadak ma daud! Original voice pack, police jail, bike, jetpack. Keepin it real!">
@@ -280,9 +283,9 @@ h1 .l2{font-size:clamp(56px,8.5vw,96px)}
 </div>
 
 <!-- MENU -->
-<div id="menu">
+<div id="menu" style="display:block">
   <div id="menuLeft">
-    <span id="verBadge">★ JHAPALISH · KEEPIN IT REAL</span>
+    <span id="verBadge">★ JHAPALISH · KEEPIN IT REAL · NEW HOME</span>
     <h1 class="cond"><span class="l1">Jhapalish</span><span class="l2">Run!!!</span></h1>
     <p id="tagline">झापालिशसँग काठमाडौंको सडकमा दौड! Keepin it real!</p>
     <p id="quote">“साथीको लागि यो हात सलाम, दुश्मनको लागि यो हात फलाम!” — महानायकको शैलीमा बाधा छल्दै, सिक्का टिप्दै, संवाद बोल्दै दौडनुहोस्।</p>
@@ -327,7 +330,7 @@ h1 .l2{font-size:clamp(56px,8.5vw,96px)}
 </div>
 
 <!-- HUD -->
-<div id="hud">
+<div id="hud" style="display:none">
   <div id="scoreBox">
     <div id="dist" class="cond">0 <small>m</small></div>
     <div id="scoreLine">SCORE <b id="scoreVal">0</b> &nbsp;·&nbsp; 🪙 <b id="coinVal">0</b></div>
@@ -365,7 +368,7 @@ h1 .l2{font-size:clamp(56px,8.5vw,96px)}
 <div id="coinPop" class="cond">+1 🪙</div>
 <div id="jailText" class="cond">🚔 JAIL! 🚔</div>
 <button id="jailSkip">⏩ Skip · Result hera</button>
-<div id="count"><span class="cond" id="countNum">3</span></div>
+<div id="count" style="display:none"><span class="cond" id="countNum">3</span></div>
 
 <!-- VOICE PACK -->
 <div class="panelWrap" id="voicePanel"><div class="panel"><button class="panelClose" data-close aria-label="Close">✕</button>
@@ -2809,6 +2812,7 @@ function exitFullscreen(){
   }catch(e){}
 }
 function startRun(){
+  if(G.mode!=="menu"&&G.mode!=="over")return;
   unlockAudio();startMusic(true);sfx("click");
   setTimeout(function(){
     var ip=VOICE_LINES.filter(function(l){return l.cat==="jhapintro"||l.cat==="jhapstart";});
@@ -3366,8 +3370,8 @@ function animateHero(dt,t){
 
   /* ---- MENU: walking in place, contralateral arm/leg swing ---- */
   if(G.mode==="menu"){
-    G.walkPhase+=dt*4.4;
-    var wp=G.walkPhase, ws=Math.sin(wp), wc=Math.cos(wp);
+    G.walkPhase+=dt*1.1;
+    var wp=G.walkPhase, ws=Math.sin(wp)*0.14, wc=Math.cos(wp);
     heroBody.position.y=Math.abs(wc)*0.022;
     heroBody.scale.y=1; heroBody.scale.x=1;
     _jr(heroBody,"x",-0.04,kMed);
@@ -3726,11 +3730,7 @@ function loop(now){
     if(G.slowT>0)G.slowT-=dt;
     if(G.mode==="playing")updatePlay(dt*(G.slowT>0?0.32:1));
     if(G.mode==="menu"){
-      roadTex.offset.y=(roadTex.offset.y+dt*0.25)%1;
-      segments.forEach(function(seg){
-        seg.position.z+=dt*2.4;
-        if(seg.position.z>16+SEG_LEN)seg.position.z-=SEG_LEN*SEG_COUNT;
-      });
+      /* HOME: world stays still until Play is pressed */
       hero.rotation.y=lerp(hero.rotation.y,G.menuRot,dt*7);
     }
     animateHero(dt,t);
@@ -3968,7 +3968,7 @@ window.addEventListener("resize",function(){
 });
 
 /* ================= INIT ================= */
-setOutfit(5);G.outfit=5;$("outfitIdx").textContent="JHAPALISH";renderSoundBtn();
+G.mode="menu";$("menu").style.display="block";$("hud").style.display="none";$("touch").style.display="none";$("count").style.display="none";setOutfit(5);G.outfit=5;$("outfitIdx").textContent="JHAPALISH";renderSoundBtn();
 enterZone(0);$("zoneBanner").classList.remove("show");
 renderMissions();
 placeMenuHero();
