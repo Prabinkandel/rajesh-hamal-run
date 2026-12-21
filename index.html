@@ -186,6 +186,8 @@ h1 .l2{display:block;font-size:clamp(48px,7.5vw,86px);color:#f5b921;text-shadow:
 #menu{background:linear-gradient(90deg,rgba(5,10,24,.86) 0%,rgba(5,10,24,.55) 46%,rgba(5,10,24,.05) 72%),linear-gradient(0deg,rgba(5,10,24,.72),rgba(5,10,24,0) 34%)}
 #menuLeft{background:linear-gradient(165deg,rgba(10,20,42,.78),rgba(10,16,34,.55));border:1.5px solid rgba(245,185,33,.35);border-radius:22px;padding:20px 20px 16px;backdrop-filter:blur(6px);box-shadow:0 24px 60px rgba(0,0,0,.45)}
 body.lowgfx #menuLeft{backdrop-filter:none}
+body.lowgfx .tBtn{backdrop-filter:none}
+body.lowgfx #startBtn{animation:none}
 h1 .l1{font-size:clamp(56px,8.5vw,96px);letter-spacing:.01em}
 h1 .l2{font-size:clamp(56px,8.5vw,96px)}
 #tagline{font-size:clamp(18px,2.6vw,23px)}
@@ -316,7 +318,7 @@ h1 .l2{font-size:clamp(56px,8.5vw,96px)}
 }
 @media (pointer:coarse){#keyHint{display:none!important}}
 </style>
-<link rel="preload" as="script" href="three.min.js?v=20261221c"><link rel="preload" as="script" href="game.js?v=20261221thuk2"></head>
+<link rel="preload" as="script" href="three.min.js?v=20261221c"><link rel="preload" as="script" href="game.js?v=20261221perf1"></head>
 <body>
 <div id="scene"></div>
 <div id="vignette"></div>
@@ -483,6 +485,6 @@ h1 .l2{font-size:clamp(56px,8.5vw,96px)}
 
 
 <script defer src="three.min.js?v=20261221c"></script>
-<script defer src="game.js?v=20261221thuk2"></script>
+<script defer src="game.js?v=20261221perf1"></script>
 </body>
 </html>
