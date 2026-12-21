@@ -2020,6 +2020,7 @@ function startJailScene(){
   policeL.rotation.y=Math.PI;policeR.rotation.y=Math.PI;
   $("jailSkip").style.display="block";
   try{if(window.__loadAudioCore)window.__loadAudioCore();}catch(e){}
+  showSubtitle({ne:"🚨 Police pachhi lagyo! Bhag bhag!",en:"Police chase! Run!"});setTimeout(function(){if(G.mode==="over"&&G.overT<2.2)showSubtitle({ne:"🚨 Police pachhi lagyo! Bhag bhag!",en:"Police chase! Run!"});},1300);
   prewarmClip("nepalpolicefull");prewarmClip("jhaparrest");prewarmClip("jhaparrest3");
   sfx("siren");
 }
@@ -2323,7 +2324,7 @@ var G={
   laneFromX:0, laneToX:0, laneT:1, laneDur:0.24, laneVel:0,
   startBlendT:1, startFromX:0, startFromY:0, startFromZ:0, startFromScale:1, startFromRot:0,
   speed:0, distance:0, score:0, coins:0, nearMiss:0,
-  best:0, coinBank:0, shield:false, magnetT:0, doubleT:0, invuln:0,
+  best:0, coinBank:0, lives:3, shield:false, magnetT:0, doubleT:0, invuln:0,
   spawnAcc:0, powerTimer:14, milestone:500, voiceCd:0, shake:0,
   runPhase:0, menuRot:Math.PI-0.12, saluteT:0, countT:0, countStep:0,
   energy:0, combo:1, comboT:0, punchT:0, slowT:0, dustT:0,
@@ -2674,7 +2675,7 @@ function startRun(){
   G.lane=1;G.x=0;G.y=0;G.vy=0;G.jumping=false;G.sliding=0;
   G.laneFromX=0;G.laneToX=0;G.laneT=1;G.laneVel=0;
   G.speed=DIFFS[G.diff].speed;G.distance=0;G.score=0;G.coins=0;G.nearMiss=0;
-  G.shield=false;G.magnetT=0;G.doubleT=0;G.slowPowerT=0;G.invuln=0;
+  G.lives=3;G.shield=false;G.magnetT=0;G.doubleT=0;G.slowPowerT=0;G.invuln=0;
   G.energy=30;G.combo=1;coinStreak=0;coinVoiceAt=0;G.comboT=0;G.punchT=0;G.slowT=0;
   G.doubleJumped=false;G.flipT=0;G.bikeT=0;G.flyT=0;G.vehicleFactor=1.32;jetpack.visible=false;setShieldVisual(false);hideAllVehicles();G.walkMode=false;G.runVoiceT=6;G.bikeTimer=rand(13,18);G.wheelieT=0;G.landT=0;G.overT=0;G.meetT=0;hero.rotation.y=0;
   rideBike.visible=false;stopEngine();enterZone(0);
@@ -2727,13 +2728,13 @@ function gameOver(){
   $("overBest").innerHTML=isBest?"🏆 <b style='color:#ffd75e'>नयाँ रेकर्ड!</b> Best: "+G.best+" m":"Best run: <b>"+G.best+" m</b>";
   $("overLine").textContent="“"+pick(VOICE_LINES.filter(function(l){return l.cat===(G.girl?"girlcrash":(G.ratan?"ratancrash":(G.jhap?"jhapcrash":"crash")));})).ne+"” — फेरि उठेर दौडने हो?";
   if(!G.jhap)voiceCat("crash",true); /* Jhapalish: arrest voice once only, no double */
-  if(isBest)setTimeout(function(){sfx("victory");},3900);
+  if(isBest)setTimeout(function(){sfx("victory");},6100);
   renderMissions();
   startJailScene();
   (function jailWait(){
     setTimeout(function(){
       if(G.mode!=="over"||jailState.done)return;
-      if(G.overT<2.75){jailWait();return;}
+      if(G.overT<4.95){jailWait();return;}
       endJailScene(true);
     },250);
   })();
@@ -2745,8 +2746,21 @@ function crashInto(obs){
     scene.remove(obs);obstacles.splice(obstacles.indexOf(obs),1);
     voiceCat("punch",true);
     showSubtitle({ne:"🛡️ Shield Life le bachayo! Game sakiyena!",en:"Shield life saved you — keep running!"});
-    updateHUD();return;
+    updateHUD(true);return;
   }
+  G.lives--;
+  if(G.lives>0){
+    /* 3-life system: hit = 1 life gone, keep running */
+    G.invuln=1.8;G.shake=0.55;G.combo=1;
+    sfx("boom");sfx("crash");burst(G.x,1.2,0,0xe63946,30,3.6);
+    scene.remove(obs);obstacles.splice(obstacles.indexOf(obs),1);
+    voiceCat("crash",true);
+    var _hp=$("coinPop");_hp.textContent="💔 Life baki: "+G.lives;_hp.classList.remove("show");void _hp.offsetWidth;_hp.classList.add("show");
+    clearTimeout(coinPopTimer);coinPopTimer=setTimeout(function(){_hp.classList.remove("show");},1100);
+    showSubtitle({ne:"💔 Thokkiyo! Life baki chha: "+G.lives+" ❤️",en:"Hit! "+G.lives+" life left — keep running!"});
+    updateHUD(true);return;
+  }
+  updateHUD(true);
   gameOver();
 }
 
@@ -2868,6 +2882,7 @@ function updateHUD(force){
   _he("dist").innerHTML=Math.floor(G.distance)+" <small>m</small>";
   _he("scoreVal").textContent=Math.floor(G.score);
   _he("coinVal").textContent=G.coins;
+  var _lv=_he("lifeVal");if(_lv)_lv.textContent="❤️".repeat(Math.max(0,G.lives))+"🖤".repeat(Math.max(0,3-G.lives));
   _he("coinTotal").textContent=G.coinBank;
   _he("speedVal").textContent=Math.round(G.speed*3.6);
   _he("tagShield").style.display=G.shield?"block":"none";
@@ -3317,6 +3332,43 @@ function animateHero(dt,t){
       _jr(H.armL.sh,"z",-1.2,kMed); _jr(H.armR.sh,"z",1.2,kMed);
       return;
     }
+    /* POLICE CHASE (last hit): police run behind hero, siren, then jail.
+       Jail timeline below is offset by the chase length. */
+    var CHASE_T=2.2;
+    if(jt<CHASE_T){
+      G.runPhase+=dt*11;var cp2=G.runPhase,cs2=Math.sin(cp2),cc2=Math.cos(cp2);
+      hero.position.x=G.x;hero.position.z=0;hero.rotation.y=0;
+      heroBody.position.y=Math.abs(cc2)*0.08;heroBody.rotation.x=0.18;
+      _jr(H.legL.hip,"x",cs2*0.9,kFast);_jr(H.legR.hip,"x",-cs2*0.9,kFast);
+      _jr(H.legL.knee,"x",-(Math.max(0,cc2)*1.3+0.12),kFast);
+      _jr(H.legR.knee,"x",-(Math.max(0,-cc2)*1.3+0.12),kFast);
+      _jr(H.armL.sh,"x",-cs2*0.85,kFast);_jr(H.armR.sh,"x",cs2*0.85,kFast);
+      _jr(H.armL.el,"x",1.15+Math.max(0,-cs2)*0.35,kFast);
+      _jr(H.armR.el,"x",1.15+Math.max(0,cs2)*0.35,kFast);
+      _jr(H.head,"x",0.1,kMed);_jr(H.head,"z",Math.sin(t*9)*0.08,kFast);
+      [policeL,policeR].forEach(function(pol,idx){
+        var sd2=idx===0?-1:1,sw2=Math.sin(cp2+idx*2.4);
+        var closeK=clamp(jt/CHASE_T,0,1);
+        pol.position.x=G.x+sd2*lerp(1.5,0.95,closeK);
+        pol.position.z=lerp(5.2,2.1,closeK)+idx*0.7;
+        pol.position.y=Math.abs(Math.sin(cp2+idx))*0.09;
+        pol.rotation.y=0;
+        pol.userData.legs.L.hip.rotation.x=sw2*0.85;pol.userData.legs.R.hip.rotation.x=-sw2*0.85;
+        pol.userData.legs.L.knee.rotation.x=-Math.max(0,-sw2)*1.0-0.08;
+        pol.userData.legs.R.knee.rotation.x=-Math.max(0,sw2)*1.0-0.08;
+        pol.userData.arms.L.sh.rotation.x=-sw2*0.8;pol.userData.arms.R.sh.rotation.x=sw2*0.8;
+        pol.userData.arms.L.el.rotation.x=0.9;pol.userData.arms.R.el.rotation.x=0.9;
+      });
+      if(policeCar.visible){
+        policeCar.position.x=lerp(G.x-9.5,G.x-3.4,clamp(jt/0.9,0,1));
+        var flash2=Math.floor(t*7)%2===0;
+        policeCar.userData.redMat.emissiveIntensity=flash2?2.2:0.12;
+        policeCar.userData.blueMat.emissiveIntensity=flash2?0.12:2.2;
+      }
+      jailGroup.visible=jt>CHASE_T-0.35;H.cuffL.visible=false;H.cuffR.visible=false;
+      return;
+    }
+    jt=jt-CHASE_T;jailGroup.visible=true;H.cuffL.visible=true;H.cuffR.visible=true;
     /* hero: stumble, then frustrated arm wave + head hold while dragged */
     var dragK=clamp((jt-1.15)/0.85,0,1);
     var dragEase=dragK*dragK*(3-2*dragK);
@@ -3900,7 +3952,7 @@ updateHUD();
 requestAnimationFrame(loop);
 
 /* lazy audio chunks: menu paints first, audio loads after */
-;(function(){var V="20261221npfull1",loaded={};
+;(function(){var V="20261221life3",loaded={};
 function load(n,cb){if(loaded[n]){if(cb)cb();return;}loaded[n]=1;var s=document.createElement("script");s.src=n+"?v="+V;s.async=true;s.onload=function(){if(cb)cb();};s.onerror=function(){loaded[n]=0;};document.head.appendChild(s);}
 window.__loadAudioCore=function(){load("audio-core.js");load("audio-songs.js",function(){try{if(songWanted&&!songAudio)playNextSong();}catch(e){}});};
 window.__loadAudioRest=function(){load("audio-rest.js");};

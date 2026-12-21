@@ -318,7 +318,7 @@ h1 .l2{font-size:clamp(56px,8.5vw,96px)}
 }
 @media (pointer:coarse){#keyHint{display:none!important}}
 </style>
-<link rel="preload" as="script" href="three.min.js?v=20261221c"><link rel="preload" as="script" href="game.js?v=20261221npfull1"></head>
+<link rel="preload" as="script" href="three.min.js?v=20261221c"><link rel="preload" as="script" href="game.js?v=20261221life3"></head>
 <body>
 <div id="scene"></div>
 <div id="vignette"></div>
@@ -386,6 +386,7 @@ h1 .l2{font-size:clamp(56px,8.5vw,96px)}
   <div id="scoreBox">
     <div id="dist" class="cond">0 <small>m</small></div>
     <div id="scoreLine">SCORE <b id="scoreVal">0</b> &nbsp;·&nbsp; 🪙 <b id="coinVal">0</b></div>
+    <div id="lifeLine" style="font-size:20px;line-height:1.25;text-shadow:0 3px 10px rgba(0,0,0,.75)"><span id="lifeVal">❤️❤️❤️</span></div>
   </div>
   <button class="iconBtn" id="pauseBtn" aria-label="Pause">⏸</button>
   <div id="comboTag">COMBO ×2<small>NEAR MISS BONUS</small></div>
@@ -485,6 +486,6 @@ h1 .l2{font-size:clamp(56px,8.5vw,96px)}
 
 
 <script defer src="three.min.js?v=20261221c"></script>
-<script defer src="game.js?v=20261221npfull1"></script>
+<script defer src="game.js?v=20261221life3"></script>
 </body>
 </html>
