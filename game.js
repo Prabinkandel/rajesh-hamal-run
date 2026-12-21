@@ -3978,7 +3978,7 @@ requestAnimationFrame(loop);
 setTimeout(function(){tryHomeSound();},60);
 
 /* lazy audio chunks: menu paints first, audio loads after */
-;(function(){var V="20261221homesound8",loaded={};
+;(function(){var V="20261221chininohaas",loaded={};
 function load(n,cb){if(loaded[n]){if(cb)cb();return;}loaded[n]=1;var s=document.createElement("script");s.src=n+"?v="+V;s.async=true;s.onload=function(){if(cb)cb();};s.onerror=function(){loaded[n]=0;};document.head.appendChild(s);}
 window.__loadAudioCore=function(){load("audio-core.js");window.__loadAudioSongs();};
 window.__loadAudioSongs=function(){load("audio-songs.js",function(){try{if(songWanted&&!songAudio)playNextSong();}catch(e){}});};
