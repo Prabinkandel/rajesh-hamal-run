@@ -340,14 +340,14 @@ body.no-webgl #menuLeft{left:50%!important;right:auto!important;transform:transl
   .outfit[data-outfit="5"] .swatch{height:78px}
 }
 </style>
-<link rel="preload" as="script" href="three.min.js?v=20261221c"><link rel="preload" as="script" href="game.js?v=20261222redmi1"></head>
+<link rel="preload" as="script" href="three.min.js?v=20261221c"><link rel="preload" as="script" href="game.js?v=20261222redmi2"></head>
 <body>
 <div id="scene"></div>
 <div id="vignette"></div>
 <div id="errBox" role="alert"></div>
 <div id="rotateOverlay"><div class="card"><span class="ph">📱</span><h2>Phone sidha gara!</h2><p>Jhapalish Run portrait ma khelne game ho hai. Phone ghumaera sidha gara, game afai feri suru hunchha.</p></div></div>
 <div id="glToast">🎮 Graphics feri load hudai chha...</div>
-<div id="glFail"><div class="card"><h2>🎮 Ekchhin hai!</h2><p>Phone ko graphics load huna sakena. Aru tab/app banda garera feri try gara hai.</p><button onclick="try{sessionStorage.removeItem('jhap_gl_retry')}catch(e){};location.reload()">↻ Feri try gara</button></div></div>
+<div id="glFail"><div class="card"><h2>🎮 Ekchhin hai!</h2><p>Phone ko graphics load huna sakena. Aru tab/app banda garera feri try gara hai.</p><button onclick="location.replace(location.pathname+'?v='+Date.now())">↻ Feri try gara</button></div></div>
 
 <div id="topbar">
   <div id="brand"><b>⚡</b>&nbsp; KATHMANDU</div>
@@ -510,8 +510,9 @@ body.no-webgl #menuLeft{left:50%!important;right:auto!important;transform:transl
 </div></div>
 
 
+<script>window.__bootT=setTimeout(function(){if(!window.__gameBooted){var b=document.getElementById("glFail");if(b){b.style.display="grid";var p=b.querySelector("p");if(p)p.textContent="Game load huna sakena. Internet check gara, Chrome update gara, ani feri try gara hai.";}}},15000);</script>
 <script defer src="three.min.js?v=20261221c"></script>
 <script defer src="audio-home.js?v=20261221chininohaas"></script>
-<script defer src="game.js?v=20261222redmi1"></script>
+<script defer src="game.js?v=20261222redmi2"></script>
 </body>
 </html>
